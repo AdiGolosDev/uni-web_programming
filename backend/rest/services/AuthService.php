@@ -4,6 +4,7 @@ require_once __DIR__ . '/UserService.php';
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../utils/Validator.php';
 require_once __DIR__ . '/../../utils/exceptions.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 use Firebase\JWT\JWT;
 
@@ -24,6 +25,7 @@ class AuthService
             throw new ValidationException('Invalid registration data.');
         }
         $user = $this->user_service->register($entity);
+        Logger::info('Successful registration user_id=' . (int) $user['id'] . ' role=' . $user['role']);
         return $this->authenticated_response($user);
     }
 
@@ -38,10 +40,12 @@ class AuthService
 
         $user = $this->dao->get_by_email(trim((string) $entity['email']));
         if (!$user || !password_verify((string) $entity['password'], (string) $user['password_hash'])) {
+            Logger::error('Failed login email=' . Logger::sanitize($entity['email']));
             throw new UnauthorizedException('Invalid email or password.');
         }
 
         unset($user['password_hash']);
+        Logger::info('Successful login user_id=' . (int) $user['id'] . ' role=' . $user['role']);
         return $this->authenticated_response($user);
     }
 
