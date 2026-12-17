@@ -98,14 +98,23 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 
 ## Running locally
 
-1. Import database/pokeplanner.sql (I used XAMPP's MySQL)
-2. Copy backend/config/config.example.php to config.php and set values
-3. cd backend && composer install
-4. Deployment (TBD)
+1. Import `database/pokeplanner.sql` into MySQL.
+2. Copy `backend/config/config.example.php` to `backend/config/config.php` and set the database credentials and JWT secret.
+3. If dependencies are not installed yet, run `cd backend && composer install`, then return to the project root.
+4. From the project root, start the single local server:
+
+   ```sh
+   php -S localhost:8000 server.php
+   ```
+
+5. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
+
+The SPA derives its API base from the `/frontend/` page URL, so frontend requests use the same origin and do not require CORS configuration.
 
 ## Project structure
 
 ```
+server.php          PHP built-in server router for /frontend/ and /backend/
 backend/
   config/            config.example.php (config.php is not committed)
   rest/
@@ -122,7 +131,7 @@ backend/
   phinx.php
 frontend/
   css/
-  js/                router and service files
+  js/                router and services (shared REST client, auth)
   views/             HTML templates
   assets/
   index.html
