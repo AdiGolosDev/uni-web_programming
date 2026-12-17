@@ -16,6 +16,9 @@ require_once __DIR__ . '/rest/services/TeamService.php';
 require_once __DIR__ . '/rest/services/TeamMemberService.php';
 require_once __DIR__ . '/rest/services/CommentService.php';
 require_once __DIR__ . '/rest/services/AuthService.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/OptionalAuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
 
 Flight::register('game_service', 'GameService');
 Flight::register('pokemon_service', 'PokemonService');

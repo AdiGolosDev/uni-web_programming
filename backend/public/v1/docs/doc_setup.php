@@ -8,6 +8,12 @@ use OpenApi\Attributes as OA;
     contact: new OA\Contact(name: 'Adi Golos')
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(
+    securityScheme: 'bearerAuth',
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT'
+)]
 #[OA\Schema(
     schema: 'Error',
     properties: [

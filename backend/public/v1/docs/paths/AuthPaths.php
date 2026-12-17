@@ -22,8 +22,27 @@ class AuthPaths
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AuthLoginInput')),
         responses: [
             new OA\Response(response: 200, description: 'Authenticated user and JWT', content: new OA\JsonContent(ref: '#/components/schemas/AuthResponse')),
-            new OA\Response(response: 401, description: 'Invalid credentials', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(
+                response: 401,
+                description: 'Invalid credentials',
+                content: new OA\JsonContent(
+                    properties: [new OA\Property(property: 'error', type: 'string', example: 'Invalid email or password.')]
+                )
+            )
         ]
     )]
     public function postAuthLogin() {}
+
+    #[OA\Get(
+        path: '/auth/me',
+        tags: ['auth'],
+        summary: 'Get the authenticated user',
+        responses: [
+            new OA\Response(response: 200, description: 'Current user', content: new OA\JsonContent(
+                properties: [new OA\Property(property: 'user', ref: '#/components/schemas/User')]
+            )),
+            new OA\Response(response: 401, description: 'Missing or invalid token', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function getAuthMe() {}
 }
