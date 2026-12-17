@@ -142,6 +142,32 @@ use OpenApi\Attributes as OA;
     properties: [new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'admin')]
 )]
 #[OA\Schema(
+    schema: 'AuthRegisterInput',
+    required: ['username', 'email', 'password'],
+    properties: [
+        new OA\Property(property: 'username', type: 'string', minLength: 3, maxLength: 50, example: 'ash_ketchum'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'ash@example.com'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25'),
+        new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'admin', description: 'Ignored; registration always creates a trainer')
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthLoginInput',
+    required: ['email', 'password'],
+    properties: [
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'trainer@pokeplanner.test'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Trainer123!')
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    required: ['user', 'token'],
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', description: 'JWT bearer token')
+    ]
+)]
+#[OA\Schema(
     schema: 'TeamInput',
     required: ['user_id', 'game_id', 'name'],
     properties: [

@@ -6,7 +6,7 @@ A Pokémon team builder and weakness analyzer. Build a team of up to 6 Pokémon 
 
 **Course:** Web Programming
 
-**Status:** Milestone 3 / 5
+**Status:** Milestone 4 / 5
 
 ---
 
@@ -52,12 +52,10 @@ Admin (in addition to user permissions):
 
 ### Test accounts
 
-_TBD_
-
 | Role    | Email | Password |
 | ------- | ----- | -------- |
-| Admin   | _TBD_ | _TBD_    |
-| Trainer | _TBD_ | _TBD_    |
+| Admin   | admin@pokeplanner.test | Admin123! |
+| Trainer | trainer@pokeplanner.test | Trainer123! |
 
 ## Entities and relationships (Work in Progress)
 
