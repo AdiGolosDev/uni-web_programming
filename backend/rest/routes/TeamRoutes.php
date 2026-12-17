@@ -13,6 +13,10 @@ Flight::route('GET /teams/@id:[0-9]+', function ($id) {
     Flight::json(Flight::team_service()->get_by_id($id, Flight::get('current_user')));
 })->addMiddleware(new OptionalAuthMiddleware());
 
+Flight::route('GET /teams/@id:[0-9]+/analysis', function ($id) {
+    Flight::json(Flight::team_service()->get_analysis($id, Flight::get('current_user')));
+})->addMiddleware(new OptionalAuthMiddleware());
+
 Flight::route('GET /teams/@id:[0-9]+/members', function ($id) {
     Flight::json(Flight::team_member_service()->get_by_team($id, Flight::get('current_user')));
 })->addMiddleware(new OptionalAuthMiddleware());

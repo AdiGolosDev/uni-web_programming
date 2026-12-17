@@ -5,6 +5,8 @@ require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/GameDao.php';
 require_once __DIR__ . '/../dao/TeamMemberDao.php';
 require_once __DIR__ . '/../dao/PokemonDao.php';
+require_once __DIR__ . '/../dao/TypeDao.php';
+require_once __DIR__ . '/../dao/TypeEffectivenessDao.php';
 require_once __DIR__ . '/../../utils/Roles.php';
 
 class TeamService extends BaseService {
@@ -13,6 +15,8 @@ class TeamService extends BaseService {
     private $game_dao;
     private $member_dao;
     private $pokemon_dao;
+    private $type_dao;
+    private $effectiveness_dao;
 
     public function __construct() {
         parent::__construct(new TeamDao());
@@ -20,6 +24,8 @@ class TeamService extends BaseService {
         $this->game_dao = new GameDao();
         $this->member_dao = new TeamMemberDao();
         $this->pokemon_dao = new PokemonDao();
+        $this->type_dao = new TypeDao();
+        $this->effectiveness_dao = new TypeEffectivenessDao();
     }
 
     public function get_by_id($id, $current_user = null) {
@@ -29,6 +35,83 @@ class TeamService extends BaseService {
         }
         $this->assert_team_readable($team, $current_user);
         return $team;
+    }
+
+    public function get_analysis($id, $current_user = null) {
+        $team = $this->get_by_id($id, $current_user);
+        $members = $this->member_dao->get_by_team($id);
+        $matchups = [];
+        foreach ($this->effectiveness_dao->get_all() as $row) {
+            $matchups[(int) $row['attacker_type_id']][(int) $row['defender_type_id']] = (float) $row['multiplier'];
+        }
+
+        $type_results = [];
+        $warnings = [];
+        foreach ($this->type_dao->get_all() as $attacking_type) {
+            $type_id = (int) $attacking_type['id'];
+            $counts = ['weak_count' => 0, 'resist_count' => 0, 'immune_count' => 0, 'neutral_count' => 0];
+            $strongest_multiplier = null;
+
+            foreach ($members as $member) {
+                if (!array_key_exists($type_id, $matchups)
+                    || !array_key_exists((int) $member['type1_id'], $matchups[$type_id])) {
+                    throw new RuntimeException('Type effectiveness data is incomplete.');
+                }
+
+                $multiplier = $matchups[$type_id][(int) $member['type1_id']];
+                if ($member['type2_id'] !== null) {
+                    if (!array_key_exists((int) $member['type2_id'], $matchups[$type_id])) {
+                        throw new RuntimeException('Type effectiveness data is incomplete.');
+                    }
+                    $multiplier *= $matchups[$type_id][(int) $member['type2_id']];
+                }
+
+                $strongest_multiplier = $strongest_multiplier === null
+                    ? $multiplier
+                    : max($strongest_multiplier, $multiplier);
+
+                if ($multiplier > 1) {
+                    $counts['weak_count']++;
+                } elseif ($multiplier == 0) {
+                    $counts['immune_count']++;
+                } elseif ($multiplier < 1) {
+                    $counts['resist_count']++;
+                } else {
+                    $counts['neutral_count']++;
+                }
+            }
+
+            $type_results[] = [
+                'type_id' => $type_id,
+                'type' => $attacking_type['name'],
+                ...$counts,
+                'strongest_multiplier' => $strongest_multiplier
+            ];
+
+            if ($members !== [] && $counts['weak_count'] >= 2) {
+                $warnings[] = [
+                    'type_id' => $type_id,
+                    'type' => $attacking_type['name'],
+                    'reason' => 'weak_to_multiple_members',
+                    'message' => $attacking_type['name'] . ' is super effective against ' . $counts['weak_count'] . ' team members.'
+                ];
+            }
+            if ($members !== [] && $counts['resist_count'] === 0) {
+                $warnings[] = [
+                    'type_id' => $type_id,
+                    'type' => $attacking_type['name'],
+                    'reason' => 'no_members_resist',
+                    'message' => 'No team members resist ' . $attacking_type['name'] . '.'
+                ];
+            }
+        }
+
+        return [
+            'team_id' => (int) $team['id'],
+            'member_count' => count($members),
+            'types' => $type_results,
+            'warnings' => $warnings
+        ];
     }
 
     public function get_public($limit = 20, $offset = 0) {

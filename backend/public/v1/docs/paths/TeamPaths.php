@@ -45,6 +45,22 @@ class TeamPaths
     public function getTeamsById() {}
 
     #[OA\Get(
+        path: '/teams/{id}/analysis',
+        security: [['bearerAuth' => []], []],
+        tags: ['teams', 'analysis'],
+        summary: 'Analyze team type weaknesses',
+        description: 'Visible under the same rules as the team. Each attacking type reports member counts and its strongest multiplier. Empty teams have zero counts, null strongest multipliers, and no warnings.',
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Team weakness analysis', content: new OA\JsonContent(ref: '#/components/schemas/TeamAnalysis')),
+            new OA\Response(response: 401, description: 'Authentication required for a private team', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Private team belongs to another trainer', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'Team not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function getTeamsByIdAnalysis() {}
+
+    #[OA\Get(
         path: '/teams/{id}/members',
         security: [['bearerAuth' => []], []],
         tags: ['teams', 'team members'],

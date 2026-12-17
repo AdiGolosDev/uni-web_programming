@@ -198,6 +198,36 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
+    schema: 'TeamAnalysisType',
+    properties: [
+        new OA\Property(property: 'type_id', type: 'integer', example: 6),
+        new OA\Property(property: 'type', type: 'string', example: 'Rock'),
+        new OA\Property(property: 'weak_count', type: 'integer', example: 1),
+        new OA\Property(property: 'resist_count', type: 'integer', example: 0),
+        new OA\Property(property: 'immune_count', type: 'integer', example: 0),
+        new OA\Property(property: 'neutral_count', type: 'integer', example: 0),
+        new OA\Property(property: 'strongest_multiplier', type: 'number', nullable: true, example: 4, description: 'Null for an empty team')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamAnalysisWarning',
+    properties: [
+        new OA\Property(property: 'type_id', type: 'integer', example: 6),
+        new OA\Property(property: 'type', type: 'string', example: 'Rock'),
+        new OA\Property(property: 'reason', type: 'string', enum: ['weak_to_multiple_members', 'no_members_resist']),
+        new OA\Property(property: 'message', type: 'string', example: 'Rock is super effective against 2 team members.')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamAnalysis',
+    properties: [
+        new OA\Property(property: 'team_id', type: 'integer', example: 1),
+        new OA\Property(property: 'member_count', type: 'integer', example: 1),
+        new OA\Property(property: 'types', type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamAnalysisType')),
+        new OA\Property(property: 'warnings', type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamAnalysisWarning'))
+    ]
+)]
+#[OA\Schema(
     schema: 'TeamMemberInput',
     required: ['pokemon_id', 'team_id'],
     properties: [
