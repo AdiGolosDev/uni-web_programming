@@ -5,6 +5,7 @@ class TypeEffectivenessPaths
 {
     #[OA\Get(
         path: '/type-effectiveness',
+        security: [],
         tags: ['type chart'],
         summary: 'The whole type chart',
         responses: [
@@ -15,6 +16,7 @@ class TypeEffectivenessPaths
 
     #[OA\Get(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [],
         tags: ['type chart'],
         summary: 'One cell of the type chart',
         parameters: [
@@ -30,6 +32,7 @@ class TypeEffectivenessPaths
 
     #[OA\Post(
         path: '/type-effectiveness',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Add a matchup',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TypeMatchupInput')),
@@ -42,6 +45,7 @@ class TypeEffectivenessPaths
 
     #[OA\Put(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Change the multiplier of a matchup',
         parameters: [
@@ -65,6 +69,7 @@ class TypeEffectivenessPaths
 
     #[OA\Delete(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Delete a matchup',
         parameters: [

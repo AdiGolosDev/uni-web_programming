@@ -5,6 +5,7 @@ class GamePaths
 {
     #[OA\Get(
         path: '/games',
+        security: [],
         tags: ['games'],
         summary: 'List all games, optionally of one generation',
         parameters: [
@@ -33,6 +34,7 @@ class GamePaths
 
     #[OA\Get(
         path: '/games/{id}',
+        security: [],
         tags: ['games'],
         summary: 'Get one game',
         parameters: [
@@ -55,6 +57,7 @@ class GamePaths
 
     #[OA\Post(
         path: '/games',
+        security: [['bearerAuth' => []]],
         tags: ['games'],
         summary: 'Create a game',
         requestBody: new OA\RequestBody(
@@ -78,6 +81,7 @@ class GamePaths
 
     #[OA\Put(
         path: '/games/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['games'],
         summary: 'Update a game (send all required fields)',
         parameters: [
@@ -109,6 +113,7 @@ class GamePaths
 
     #[OA\Delete(
         path: '/games/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['games'],
         summary: 'Delete a game',
         parameters: [

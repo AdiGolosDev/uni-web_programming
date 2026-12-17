@@ -5,6 +5,7 @@ class UserPaths
 {
     #[OA\Get(
         path: '/users',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'List all users (never includes password hashes)',
         responses: [
@@ -15,6 +16,7 @@ class UserPaths
 
     #[OA\Get(
         path: '/users/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Get one user',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -27,6 +29,7 @@ class UserPaths
 
     #[OA\Get(
         path: '/users/{id}/profile',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Profile with the favorite Pokémon and the game currently played',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -39,6 +42,7 @@ class UserPaths
 
     #[OA\Get(
         path: '/users/{id}/teams',
+        security: [['bearerAuth' => []]],
         tags: ['users', 'teams'],
         summary: 'Teams of one user (the "Your teams" tab)',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -51,6 +55,7 @@ class UserPaths
 
     #[OA\Get(
         path: '/users/{id}/comments',
+        security: [['bearerAuth' => []]],
         tags: ['users', 'comments'],
         summary: 'Comments written by one user',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -63,6 +68,7 @@ class UserPaths
 
     #[OA\Post(
         path: '/users',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Create a user',
         description: 'Admin use (the role may be set). Public registration comes with authentication.',
@@ -76,6 +82,7 @@ class UserPaths
 
     #[OA\Put(
         path: '/users/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Update a profile',
         description: 'The role cannot be changed here. The password is only changed when one is sent.',
@@ -91,6 +98,7 @@ class UserPaths
 
     #[OA\Put(
         path: '/users/{id}/role',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Change the role of a user',
         description: 'The last admin cannot be demoted.',
@@ -106,6 +114,7 @@ class UserPaths
 
     #[OA\Delete(
         path: '/users/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Delete a user',
         description: 'Also deletes the user\'s teams (with members) and comments. The last admin cannot be deleted.',

@@ -5,6 +5,7 @@ class TeamMemberPaths
 {
     #[OA\Get(
         path: '/team-members',
+        security: [['bearerAuth' => []]],
         tags: ['team members'],
         summary: 'List all team members of all teams',
         responses: [
@@ -15,6 +16,7 @@ class TeamMemberPaths
 
     #[OA\Get(
         path: '/team-members/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['team members'],
         summary: 'Get one team member',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -27,6 +29,7 @@ class TeamMemberPaths
 
     #[OA\Post(
         path: '/team-members',
+        security: [['bearerAuth' => []]],
         tags: ['team members'],
         summary: 'Add a Pokémon to a team',
         description: 'The Pokémon must not be newer than the team\'s game. Without a slot, the first free slot is used. The same Pokémon may appear in several slots.',
@@ -40,6 +43,7 @@ class TeamMemberPaths
 
     #[OA\Put(
         path: '/team-members/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['team members'],
         summary: 'Change the Pokémon, slot or nickname of a member',
         description: 'The team never changes. To exchange two members, use POST /teams/{id}/members/swap.',
@@ -55,6 +59,7 @@ class TeamMemberPaths
 
     #[OA\Delete(
         path: '/team-members/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['team members'],
         summary: 'Remove a Pokémon from a team',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],

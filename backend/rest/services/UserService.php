@@ -20,11 +20,13 @@ class UserService extends BaseService {
         return array_map(fn($user) => $this->without_hash($user), $this->dao->get_all());
     }
 
-    public function get_by_id($id) {
+    public function get_by_id($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
         return $this->without_hash(parent::get_by_id($id));
     }
 
-    public function get_profile($id) {
+    public function get_profile($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
         Validator::integer($id, 'id', 1);
         $profile = $this->dao->get_profile($id);
         if (!$profile) {
@@ -49,8 +51,9 @@ class UserService extends BaseService {
         return $this->add($entity);
     }
 
-    public function update($entity, $id) {
-        $current = $this->get_by_id($id);
+    public function update($entity, $id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
+        $current = $this->without_hash(parent::get_by_id($id));
         $entity = $this->prepare($entity);
         $entity['role'] = $current['role'];
 
@@ -62,8 +65,9 @@ class UserService extends BaseService {
             unset($entity['password']);
         }
 
-        parent::update($entity, $id);
-        return $this->get_by_id($id);
+        $this->validate($entity, $id);
+        $this->dao->update($entity, $id);
+        return $this->without_hash(parent::get_by_id($id));
     }
 
     public function change_role($id, $role) {
@@ -76,12 +80,22 @@ class UserService extends BaseService {
         return $this->get_by_id($id);
     }
 
-    public function delete($id) {
-        $user = $this->get_by_id($id);
+    public function delete($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
+        $user = $this->without_hash(parent::get_by_id($id));
         if ($user['role'] === Roles::ADMIN) {
             $this->assert_not_last_admin();
         }
         $this->dao->delete($id);
+    }
+
+    private function assert_self_or_admin($id, $current_user) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        if ($current_user['role'] !== Roles::ADMIN && (int) $current_user['id'] !== (int) $id) {
+            throw new ForbiddenException('You do not have permission to access this user.');
+        }
     }
 
     protected function validate($entity, $id = null) {

@@ -5,6 +5,7 @@ class PokemonPaths
 {
     #[OA\Get(
         path: '/pokemon',
+        security: [],
         tags: ['pokemon'],
         summary: 'List all Pokémon, or filter by name, type or generation',
         description: 'Use at most one filter. If several are sent, q wins, then type_id, then generation.',
@@ -30,6 +31,7 @@ class PokemonPaths
 
     #[OA\Get(
         path: '/pokemon/{id}',
+        security: [],
         tags: ['pokemon'],
         summary: 'Get one Pokémon',
         parameters: [
@@ -52,6 +54,7 @@ class PokemonPaths
 
     #[OA\Post(
         path: '/pokemon',
+        security: [['bearerAuth' => []]],
         tags: ['pokemon'],
         summary: 'Create a Pokémon',
         requestBody: new OA\RequestBody(
@@ -75,6 +78,7 @@ class PokemonPaths
 
     #[OA\Put(
         path: '/pokemon/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['pokemon'],
         summary: 'Update a Pokémon (send all required fields)',
         parameters: [
@@ -106,6 +110,7 @@ class PokemonPaths
 
     #[OA\Delete(
         path: '/pokemon/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['pokemon'],
         summary: 'Delete a Pokémon',
         parameters: [
@@ -133,6 +138,7 @@ class PokemonPaths
     
         #[OA\Get(
         path: '/pokemon/{id}/details',
+        security: [['bearerAuth' => []]],
         tags: ['pokemon', 'external API'],
         summary: 'Extra details from PokéAPI (height, weight, abilities, description, evolutions, artwork)',
         description: 'Uses PokéAPI through the backend (5 second timeout). Results are cached in database/pokemon_details.json. If only some parts fail, the rest is returned and the failed parts are listed in "missing".',

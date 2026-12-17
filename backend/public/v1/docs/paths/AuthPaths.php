@@ -5,6 +5,7 @@ class AuthPaths
 {
     #[OA\Post(
         path: '/auth/register',
+        security: [],
         tags: ['auth'],
         summary: 'Register a trainer account',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AuthRegisterInput')),
@@ -17,6 +18,7 @@ class AuthPaths
 
     #[OA\Post(
         path: '/auth/login',
+        security: [],
         tags: ['auth'],
         summary: 'Log in',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/AuthLoginInput')),
@@ -35,6 +37,7 @@ class AuthPaths
 
     #[OA\Get(
         path: '/auth/me',
+        security: [['bearerAuth' => []]],
         tags: ['auth'],
         summary: 'Get the authenticated user',
         responses: [

@@ -5,6 +5,7 @@ require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/GameDao.php';
 require_once __DIR__ . '/../dao/TeamMemberDao.php';
 require_once __DIR__ . '/../dao/PokemonDao.php';
+require_once __DIR__ . '/../../utils/Roles.php';
 
 class TeamService extends BaseService {
     protected $entity_name = 'Team';
@@ -21,11 +22,12 @@ class TeamService extends BaseService {
         $this->pokemon_dao = new PokemonDao();
     }
 
-    public function get_by_id($id) {
+    public function get_by_id($id, $current_user = null) {
         $team = $this->dao->get_details($id);
         if (!$team) {
             throw new NotFoundException("{$this->entity_name} not found.");     // %%% the 404 pattern
         }
+        $this->assert_team_readable($team, $current_user);
         return $team;
     }
 
@@ -35,7 +37,8 @@ class TeamService extends BaseService {
         return $this->dao->get_public((int) $limit, (int) $offset);
     }
 
-    public function get_by_user($user_id) {
+    public function get_by_user($user_id, $current_user = null) {
+        $this->assert_user_access($user_id, $current_user);
         Validator::integer($user_id, 'user_id', 1);
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException('User not found.');
@@ -43,16 +46,70 @@ class TeamService extends BaseService {
         return $this->dao->get_by_user($user_id);
     }
 
-    public function add($entity) {
+    public function add($entity, $current_user = null) {
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN) {
+            $entity['user_id'] = $current_user['id'];
+        }
         $created = parent::add($this->empty_to_null($entity, ['challenge', 'description']));
         return $this->dao->get_details($created['id']);
     }
 
-    public function update($entity, $id) {
-        $current = $this->get_by_id($id);
+    public function update($entity, $id, $current_user = null) {
+        $current = $this->dao->get_by_id($id);
+        if (!$current) {
+            throw new NotFoundException("{$this->entity_name} not found.");
+        }
+        $this->assert_team_writable($current, $current_user);
         $entity['user_id'] = $current['user_id'];
-        parent::update($this->empty_to_null($entity, ['challenge', 'description']), $id);
+        $entity = $this->empty_to_null($entity, ['challenge', 'description']);
+        $this->validate($entity, $id);
+        $this->dao->update($entity, $id);
         return $this->dao->get_details($id);
+    }
+
+    public function delete($id, $current_user = null) {
+        $team = $this->dao->get_by_id($id);
+        if (!$team) {
+            throw new NotFoundException("{$this->entity_name} not found.");
+        }
+        $this->assert_team_writable($team, $current_user);
+        $this->dao->delete($id);
+    }
+
+    public function assert_team_readable($team, $current_user = null) {
+        if ((bool) $team['is_public']) {
+            return;
+        }
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to access this team.');
+        }
+    }
+
+    public function assert_team_writable($team, $current_user = null) {
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to modify this team.');
+        }
+    }
+
+    public function assert_user_access_for_service($user_id, $current_user) {
+        $this->assert_user_access($user_id, $current_user);
+    }
+
+    private function assert_user_access($user_id, $current_user) {
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $user_id !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to access this user\'s data.');
+        }
+    }
+
+    private function require_user($current_user) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        return $current_user;
     }
 
     protected function validate($entity, $id = null) {

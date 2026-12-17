@@ -5,6 +5,7 @@ class TeamPaths
 {
     #[OA\Get(
         path: '/teams',
+        security: [['bearerAuth' => []]],
         tags: ['teams'],
         summary: 'List all teams, public and private',
         description: 'Admin overview. Public pages should use /teams/public.',
@@ -16,6 +17,7 @@ class TeamPaths
 
     #[OA\Get(
         path: '/teams/public',
+        security: [['bearerAuth' => []], []],
         tags: ['teams'],
         summary: 'Public teams (the "Public teams" tab)',
         parameters: [
@@ -31,6 +33,7 @@ class TeamPaths
 
     #[OA\Get(
         path: '/teams/{id}',
+        security: [['bearerAuth' => []], []],
         tags: ['teams'],
         summary: 'Get one team (with owner username and game name)',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -43,6 +46,7 @@ class TeamPaths
 
     #[OA\Get(
         path: '/teams/{id}/members',
+        security: [['bearerAuth' => []], []],
         tags: ['teams', 'team members'],
         summary: 'Members of a team with Pokémon details, ordered by slot',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -55,6 +59,7 @@ class TeamPaths
 
     #[OA\Get(
         path: '/teams/{id}/comments',
+        security: [['bearerAuth' => []], []],
         tags: ['teams', 'comments'],
         summary: 'Comments under a team, oldest first',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -67,6 +72,7 @@ class TeamPaths
 
     #[OA\Post(
         path: '/teams/{id}/members/swap',
+        security: [['bearerAuth' => []]],
         tags: ['teams', 'team members'],
         summary: 'Swap the Pokémon in two slots',
         description: 'Both slots must contain a Pokémon. Reload the member list afterwards: the Pokémon exchange rows, so row ids now belong to the other Pokémon.',
@@ -82,6 +88,7 @@ class TeamPaths
 
     #[OA\Post(
         path: '/teams',
+        security: [['bearerAuth' => []]],
         tags: ['teams'],
         summary: 'Create a team',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TeamInput')),
@@ -94,6 +101,7 @@ class TeamPaths
 
     #[OA\Put(
         path: '/teams/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['teams'],
         summary: 'Update a team (send all required fields)',
         description: 'The owner never changes. Switching to another game is refused if a member is too new for it.',
@@ -109,6 +117,7 @@ class TeamPaths
 
     #[OA\Delete(
         path: '/teams/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['teams'],
         summary: 'Delete a team',
         description: 'Also deletes its members and comments.',

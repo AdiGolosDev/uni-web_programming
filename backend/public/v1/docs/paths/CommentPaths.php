@@ -5,6 +5,7 @@ class CommentPaths
 {
     #[OA\Get(
         path: '/comments',
+        security: [['bearerAuth' => []]],
         tags: ['comments'],
         summary: 'List all comments',
         responses: [
@@ -15,6 +16,7 @@ class CommentPaths
 
     #[OA\Get(
         path: '/comments/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['comments'],
         summary: 'Get one comment',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
@@ -27,6 +29,7 @@ class CommentPaths
 
     #[OA\Post(
         path: '/comments',
+        security: [['bearerAuth' => []]],
         tags: ['comments'],
         summary: 'Comment on a public team',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/CommentInput')),
@@ -39,6 +42,7 @@ class CommentPaths
 
     #[OA\Put(
         path: '/comments/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['comments'],
         summary: 'Edit the text of a comment',
         description: 'Only the body changes; the team and the author stay the same.',
@@ -54,6 +58,7 @@ class CommentPaths
 
     #[OA\Delete(
         path: '/comments/{id}',
+        security: [['bearerAuth' => []]],
         tags: ['comments'],
         summary: 'Delete a comment',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
