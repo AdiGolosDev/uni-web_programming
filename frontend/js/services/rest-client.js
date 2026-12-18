@@ -51,9 +51,13 @@
         const error = { status: xhr.status, message: message };
 
         if (xhr.status === 401 && !options.publicEndpoint) {
-          if (window.PokePlannerAuth) window.PokePlannerAuth.clearSession();
-          showMessage("Your session is invalid or has expired. Please log in again.", "warning");
-          window.location.hash = "#login";
+          if (options.optionalAuth && !token) {
+            showMessage(message, "warning");
+          } else {
+            if (window.PokePlannerAuth) window.PokePlannerAuth.clearSession();
+            showMessage("Your session is invalid or has expired. Please log in again.", "warning");
+            window.location.hash = "#login";
+          }
         } else if (!options.suppressMessage && (xhr.status === 400 || xhr.status === 403 || xhr.status >= 500)) {
           showMessage(message, "danger");
         }
@@ -73,6 +77,12 @@
     },
     post: function (path, body, options) {
       return request("POST", path, body, options);
+    },
+    put: function (path, body, options) {
+      return request("PUT", path, body, options);
+    },
+    delete: function (path, options) {
+      return request("DELETE", path, undefined, options);
     },
     showMessage: showMessage,
     clearMessage: clearMessage,
