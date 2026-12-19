@@ -15,7 +15,7 @@ class TypeService extends BaseService {
             $this->dao->delete($id);
         } catch (PDOException $e) {
             if (($e->errorInfo[1] ?? null) == 1451) {
-                throw new ValidationException('This type is used by existing Pokémon and cannot be deleted.');
+                throw new ConflictException('This type is used by existing Pokémon and cannot be deleted.');
             }
             throw $e;
         }

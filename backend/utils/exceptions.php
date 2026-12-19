@@ -26,5 +26,8 @@ class ForbiddenException extends HttpException { protected $status = 403; }
 /** 404 – the requested entity does not exist. */
 class NotFoundException extends HttpException { protected $status = 404; }
 
+/** 409 – the request conflicts with existing data. */
+class ConflictException extends HttpException { protected $status = 409; }
+
 /** 503 – an external service (third-party API) is not available. */
 class ExternalServiceException extends HttpException { protected $status = 503; }

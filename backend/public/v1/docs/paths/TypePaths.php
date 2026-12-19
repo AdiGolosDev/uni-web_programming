@@ -86,11 +86,11 @@ class TypePaths
         security: [['bearerAuth' => []]],
         tags: ['types'],
         summary: 'Delete a type',
-        description: 'Also deletes the type\'s rows in the type chart.',
+        description: 'The type\'s type-chart rows cascade away when it is deleted. Pokémon that use the type prevent the deletion.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 19, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'Deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
-            new OA\Response(response: 400, description: 'The type is used by existing Pokémon', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 409, description: 'The type is used by existing Pokémon', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Type not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

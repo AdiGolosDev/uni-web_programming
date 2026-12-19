@@ -14,6 +14,7 @@ $(document).ready(function () {
     teams: window.PokePlannerTeamsPage,
     analysis: window.PokePlannerAnalysisPage,
     profile: window.PokePlannerProfilePage,
+    admin: window.PokePlannerAdminPage,
   };
 
   Object.keys(pages).forEach(function (view) {
@@ -36,12 +37,16 @@ $(document).ready(function () {
 
   function guardView(view) {
     const user = auth.getUser();
-    if (view === "administration" && !user) {
+    if (view === "administration") {
+      window.location.hash = "#admin";
+      return false;
+    }
+    if (view === "admin" && !user) {
       rest.showMessage("Please log in to access the administration page.", "warning");
       window.location.hash = "#login";
       return false;
     }
-    if (view === "administration" && user.role !== "admin") {
+    if (view === "admin" && user.role !== "admin") {
       rest.showMessage("You do not have permission to access the administration page.", "danger");
       window.location.hash = "#home";
       return false;

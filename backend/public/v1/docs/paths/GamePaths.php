@@ -126,7 +126,7 @@ class GamePaths
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')
             ),
             new OA\Response(
-                response: 400,
+                response: 409,
                 description: 'The game is used by existing teams',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')
             ),
