@@ -108,11 +108,20 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'username', type: 'string', minLength: 3, maxLength: 50, example: 'ash_ketchum', description: 'Letters, numbers, _ . -'),
         new OA\Property(property: 'email', type: 'string', format: 'email', example: 'ash@example.com'),
-        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25', description: 'Required when creating, optional when updating. 8-72 characters, a letter and a number.'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25', description: 'Required when creating; cannot be updated here. Use PUT /users/{id}/password. 8-72 characters, a letter and a number.'),
+        new OA\Property(property: 'current_password', type: 'string', format: 'password', description: 'Required when a user changes their own username.'),
         new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'trainer', description: 'Only used when creating (default trainer). Ignored on update; use PUT /users/{id}/role.'),
         new OA\Property(property: 'bio', type: 'string', maxLength: 500, nullable: true, example: 'Gotta catch them all'),
         new OA\Property(property: 'favorite_pokemon_id', type: 'integer', nullable: true, example: 25),
         new OA\Property(property: 'currently_playing_game_id', type: 'integer', nullable: true, example: 9)
+    ]
+)]
+#[OA\Schema(
+    schema: 'PasswordChangeInput',
+    required: ['current_password', 'new_password'],
+    properties: [
+        new OA\Property(property: 'current_password', type: 'string', format: 'password'),
+        new OA\Property(property: 'new_password', type: 'string', format: 'password', minLength: 8, maxLength: 72, description: 'At least 8 characters, including a letter and a number.')
     ]
 )]
 #[OA\Schema(

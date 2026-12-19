@@ -20,6 +20,11 @@ Flight::route('GET /users/@id:[0-9]+/comments', function ($id) {
     Flight::json(Flight::comment_service()->get_by_user($id, Flight::get('current_user')));
 })->addMiddleware(new AuthMiddleware());
 
+Flight::route('PUT /users/@id:[0-9]+/password', function ($id) {
+    $data = Flight::request()->data->getData();
+    Flight::json(Flight::user_service()->change_password($id, $data, Flight::get('current_user')));
+})->addMiddleware(new AuthMiddleware());
+
 Flight::route('POST /users', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::user_service()->add($data), 201);

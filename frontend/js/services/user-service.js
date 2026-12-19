@@ -14,6 +14,9 @@
     update: function (id, user) {
       return rest.put("/users/" + encodeURIComponent(id), user);
     },
+    changePassword: function (id, passwords) {
+      return rest.put("/users/" + encodeURIComponent(id) + "/password", passwords);
+    },
     changeRole: function (id, role) {
       return rest.put("/users/" + encodeURIComponent(id) + "/role", { role: role });
     },

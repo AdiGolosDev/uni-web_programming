@@ -32,6 +32,16 @@
     notifyChanged();
   }
 
+  function updateUser(user) {
+    const currentUser = getUser();
+    if (!currentUser || Number(currentUser.id) !== Number(user.id)) {
+      throw new Error("Cannot update a different authenticated user.");
+    }
+    window.localStorage.setItem(rest.userKey, JSON.stringify(user));
+    notifyChanged();
+    return user;
+  }
+
   function login(credentials) {
     return rest.post("/auth/login", credentials, {
       publicEndpoint: true,
@@ -71,6 +81,7 @@
     login: login,
     register: register,
     restore: restore,
+    updateUser: updateUser,
     clearSession: clearSession,
     logout: logout,
   };

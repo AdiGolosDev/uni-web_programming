@@ -9,6 +9,17 @@
   <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css"> 
   <link rel="stylesheet" href="css/spapp.css">
+  <style>
+    .pokedex-clickable-row { cursor: pointer; }
+    .pokedex-clickable-row:hover > *,
+    .pokedex-clickable-row:focus-visible > * {
+      box-shadow: inset 0 0 0 9999px rgba(var(--bs-primary-rgb), .12);
+    }
+    .pokedex-clickable-row:focus-visible {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+    }
+  </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
   <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">

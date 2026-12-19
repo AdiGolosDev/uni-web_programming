@@ -89,17 +89,35 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Update a profile',
-        description: 'Users can update themselves; admins can update any user. The role cannot be changed here. Trainer email changes are ignored. The password is only changed when one is sent.',
+        description: 'Users can update themselves; admins can update other users. A user changing their own username must provide current_password. Admin edits of other users do not require a current password. Email and role changes are not available to trainers here; change roles with PUT /users/{id}/role. Use PUT /users/{id}/password to change a password.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 2, schema: new OA\Schema(type: 'integer'))],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserInput')),
         responses: [
             new OA\Response(response: 200, description: 'Updated user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
             new OA\Response(response: 403, description: 'Only the user or an admin may update this account', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
-            new OA\Response(response: 400, description: 'Invalid data, or username/email already taken', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 400, description: 'Invalid data, incorrect current password, or username/email already taken', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function putUsersById() {}
+
+    #[OA\Put(
+        path: '/users/{id}/password',
+        security: [['bearerAuth' => []]],
+        tags: ['users'],
+        summary: 'Change your own password',
+        description: 'Only the authenticated user may change their own password, including admins. The current password is verified and the new password is hashed server-side. Passwords and hashes are never returned.',
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 2, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/PasswordChangeInput')),
+        responses: [
+            new OA\Response(response: 200, description: 'Password changed; returned user contains no password or hash', content: new OA\JsonContent(ref: '#/components/schemas/User')),
+            new OA\Response(response: 400, description: 'Current password is incorrect or new password does not meet requirements', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Authentication required', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only the account owner may change its password', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function putUsersByIdPassword() {}
 
     #[OA\Put(
         path: '/users/{id}/role',

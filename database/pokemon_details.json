@@ -218,6 +218,40 @@
         },
         "fetched_at": "2026-12-19T11:51:40+00:00"
     },
+    "21": {
+        "height_m": 0.3,
+        "weight_kg": 2,
+        "abilities": [
+            {
+                "name": "Keen Eye",
+                "is_hidden": false
+            },
+            {
+                "name": "Sniper",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/21.png",
+        "description": "It flaps its small wings busily to fly. Using its beak, it searches in grass for prey.",
+        "evolution_chain": {
+            "name": "Spearow",
+            "dex_number": 21,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Fearow",
+                    "dex_number": 22,
+                    "min_level": 20,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-19T13:40:07+00:00"
+    },
     "22": {
         "height_m": 1.2,
         "weight_kg": 38,

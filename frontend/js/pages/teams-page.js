@@ -43,13 +43,16 @@
     });
     body.append(spriteRow);
 
-    const footer = $('<div class="card-footer d-flex justify-content-between align-items-center">');
+    const footer = $('<div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">');
     footer.append($("<button type='button'>").addClass("btn btn-sm btn-primary")
       .attr("data-team-action", "analysis").attr("data-team-id", team.id).text("Analyze"));
     if (editable) {
-      const actions = $('<div class="d-flex gap-1">');
+      const actions = $('<div class="d-flex flex-wrap justify-content-end gap-1">');
       actions.append($("<button type='button'>").addClass("btn btn-sm btn-outline-secondary")
         .attr("data-team-action", "edit").attr("data-team-id", team.id).text("Edit"));
+      actions.append($("<button type='button'>").addClass("btn btn-sm btn-outline-info")
+        .attr("data-team-action", "toggle-visibility").attr("data-team-id", team.id)
+        .text(Number(team.is_public) ? "Make private" : "Make public"));
       actions.append($("<button type='button'>").addClass("btn btn-sm btn-outline-danger")
         .attr("data-team-action", "delete").attr("data-team-id", team.id).text("Delete"));
       footer.append(actions);
@@ -232,6 +235,23 @@
     window.PokePlannerRest.showMessage(text, "danger");
   }
 
+  function toggleTeamVisibility(team, button) {
+    const makePublic = Number(team.is_public) !== 1;
+    button.prop("disabled", true);
+    window.PokePlannerTeamService.update(team.id, {
+      user_id: Number(team.user_id),
+      game_id: Number(team.game_id),
+      name: team.name,
+      is_public: makePublic,
+    }).then(function () {
+      window.PokePlannerRest.showMessage("Team is now " + (makePublic ? "public." : "private."), "success");
+      return loadTeams();
+    }).catch(function (error) {
+      button.prop("disabled", false);
+      window.PokePlannerRest.showMessage(error.message || "Team visibility could not be changed.", "danger");
+    });
+  }
+
   function runOperations(operations) {
     return operations.reduce((promise, operation) => promise.then(operation), Promise.resolve());
   }
@@ -368,6 +388,8 @@
         window.location.hash = "#analysis";
       } else if (action === "edit" && team) {
         openTeamForm(team);
+      } else if (action === "toggle-visibility" && team) {
+        toggleTeamVisibility(team, button);
       } else if (action === "delete" && team && window.confirm("Delete this team and its members and comments?")) {
         button.prop("disabled", true);
         window.PokePlannerTeamService.remove(id).then(function () {

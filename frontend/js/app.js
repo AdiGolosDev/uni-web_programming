@@ -30,7 +30,7 @@ $(document).ready(function () {
     const user = auth.getUser();
     $("#guestAuthControls").toggleClass("d-none", Boolean(user));
     $("#userAuthControls").toggleClass("d-none", !user).toggleClass("d-flex", Boolean(user));
-    $("#navUserName").text(user ? user.username : "");
+    $("#navUserName").text(user ? "Logged in as " + user.username : "");
     $("#adminNavItem").toggleClass("d-none", !user || user.role !== "admin");
     $("#profileNavItem").toggleClass("d-none", !user);
   }
@@ -88,6 +88,11 @@ $(document).ready(function () {
   }
 
   $(document).on("auth:changed", renderNavbar);
+  $(document).on("click.appMessage", 'a[href^="#"]', function () {
+    if (this.hash && this.hash !== window.location.hash) {
+      rest.clearMessage();
+    }
+  });
   $("#logoutButton").on("click", function () {
     auth.logout();
   });

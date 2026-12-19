@@ -43,14 +43,16 @@
 
     const tbody = $("#pokedexRows").empty();
     filteredPokemon().forEach(function (pokemon) {
-      const row = $("<tr>");
+      const row = $("<tr>").attr({
+        "data-pokemon-id": pokemon.id,
+        tabindex: 0,
+        role: "button",
+        "aria-label": "Show details for " + pokemon.name,
+      }).addClass("pokedex-clickable-row");
       row.append($("<td>").text(String(pokemon.dex_number).padStart(3, "0")));
       const nameCell = $("<td>");
       nameCell.append($('<img class="sprite-sm me-2" alt="">').attr("src", safeSprite(pokemon)));
-      nameCell.append($("<button>").attr({
-        type: "button",
-        "data-pokemon-id": pokemon.id,
-      }).addClass("btn btn-link p-0 text-reset text-decoration-none align-baseline").text(pokemon.name));
+      nameCell.append($("<span>").addClass("btn btn-link p-0 text-reset text-decoration-none align-baseline").text(pokemon.name));
       row.append(nameCell);
 
       const types = $("<td>").append(badge(pokemon.type1_name));
@@ -142,10 +144,19 @@
       .off("input.pokedexPage change.pokedexPage")
       .on("input.pokedexPage change.pokedexPage", renderTable);
 
-    $("#pokedexTable").off("click.pokedexPage")
-      .on("click.pokedexPage", "tbody button[data-pokemon-id]", function () {
-        const pokemon = pokemonList.find((entry) => String(entry.id) === String($(this).attr("data-pokemon-id")));
-        if (pokemon) showPokemon(pokemon);
+    function openPokemonRow(row) {
+      const pokemon = pokemonList.find((entry) => String(entry.id) === String(row.attr("data-pokemon-id")));
+      if (pokemon) showPokemon(pokemon);
+    }
+
+    $("#pokedexTable").off(".pokedexPage")
+      .on("click.pokedexPage", "tbody tr[data-pokemon-id]", function () {
+        openPokemonRow($(this));
+      })
+      .on("keydown.pokedexPage", "tbody tr[data-pokemon-id]", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        openPokemonRow($(this));
       });
 
     $("#showPokemonDetails").off("click.pokedexPage").on("click.pokedexPage", function () {

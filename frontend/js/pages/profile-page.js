@@ -32,6 +32,7 @@
     selectedPokemon = pokemonList.find((pokemon) => String(pokemon.id) === String(user.favorite_pokemon_id)) || null;
 
     $("#profileUsername").text(user.username || "");
+    $("#profileNewUsername").val(user.username || "");
     $("#profileEmail").val(user.email || "");
     $("#profileRole").val(user.role || "");
     $("#profileBio").val(user.bio || "");
@@ -99,6 +100,76 @@
     });
   }
 
+  function saveUsername(event) {
+    event.preventDefault();
+    if (!profile) return;
+
+    const errorBox = $("#profileUsernameError").addClass("d-none").text("");
+    const username = $("#profileNewUsername").val().trim();
+    if (username === profile.username) {
+      errorBox.text("Choose a different username.").removeClass("d-none");
+      return;
+    }
+
+    const button = $("#saveUsernameButton").prop("disabled", true);
+    window.PokePlannerUserService.update(profile.id, {
+      username: username,
+      email: profile.email,
+      bio: profile.bio,
+      favorite_pokemon_id: profile.favorite_pokemon_id,
+      currently_playing_game_id: profile.currently_playing_game_id,
+      current_password: $("#profileUsernameCurrentPassword").val(),
+    }).then(function (updatedProfile) {
+      profile = updatedProfile;
+      window.PokePlannerAuth.updateUser(updatedProfile);
+      renderProfile(updatedProfile);
+      $("#profileUsernameCurrentPassword").val("");
+      window.PokePlannerRest.showMessage("Username changed.", "success");
+    }).catch(function (error) {
+      errorBox.text(error && error.message ? error.message : "Your username could not be changed.")
+        .removeClass("d-none");
+    }).always(function () {
+      button.prop("disabled", false);
+    });
+  }
+
+  function changePassword(event) {
+    event.preventDefault();
+    if (!profile) return;
+
+    const errorBox = $("#profilePasswordError").addClass("d-none").text("");
+    const newPassword = $("#profileNewPassword").val();
+    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      errorBox.text("Password must have at least 8 characters, including a letter and a number.")
+        .removeClass("d-none");
+      return;
+    }
+    if (newPassword.length > 72) {
+      errorBox.text("Password must be at most 72 characters long.").removeClass("d-none");
+      return;
+    }
+    if (newPassword !== $("#profileConfirmPassword").val()) {
+      errorBox.text("Passwords do not match.").removeClass("d-none");
+      return;
+    }
+
+    const form = this;
+    const button = $("#changePasswordButton").prop("disabled", true);
+    window.PokePlannerUserService.changePassword(profile.id, {
+      current_password: $("#profileCurrentPassword").val(),
+      new_password: newPassword,
+    }).then(function () {
+      form.reset();
+      window.PokePlannerRest.showMessage("Password changed.", "success");
+    }).catch(function (error) {
+      errorBox.text(error && error.message ? error.message : "Your password could not be changed.")
+        .removeClass("d-none");
+    }).always(function () {
+      button.prop("disabled", false);
+      $("#profileCurrentPassword").val("");
+    });
+  }
+
   function deleteAccount() {
     if (!profile || !window.confirm("Delete your account? This also deletes your teams, members and comments.")) return;
 
@@ -143,6 +214,8 @@
       });
     });
     $("#profileForm").off("submit.profilePage").on("submit.profilePage", saveProfile);
+    $("#profileUsernameForm").off("submit.profilePage").on("submit.profilePage", saveUsername);
+    $("#profilePasswordForm").off("submit.profilePage").on("submit.profilePage", changePassword);
     $("#deleteAccountButton").off("click.profilePage").on("click.profilePage", deleteAccount);
     $("#profileBio").off("input.profilePage").on("input.profilePage", function () {
       $("#profileBioPreview").text($(this).val() || "No bio yet.");

@@ -57,13 +57,13 @@
         sprite_url: member.sprite_url,
       });
       form.append(preview);
-      form.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-pokemon-picker-open>')
+      form.append($('<button type="button" class="btn btn-sm btn-outline-light mt-2" data-pokemon-picker-open>')
         .text("Change Pokémon"));
-      const nicknameLabel = $("<label>").addClass("form-label small mt-2").attr("for", "memberNickname" + member.id).text("Nickname");
+      const nicknameLabel = $("<label>").addClass("form-label small mt-3 d-block").attr("for", "memberNickname" + member.id).text("Nickname");
       form.append(nicknameLabel, $("<input>").attr({ id: "memberNickname" + member.id, type: "text", maxlength: 50 })
-        .addClass("form-control").val(member.nickname || ""));
-      form.append($('<div class="d-flex gap-2 mt-2">')
-        .append($('<button type="submit" class="btn btn-sm btn-outline-primary">').text("Save"))
+        .addClass("form-control bg-dark text-light border-secondary w-100").val(member.nickname || ""));
+      form.append($('<div class="d-flex gap-2 mt-3">')
+        .append($('<button type="submit" class="btn btn-sm btn-primary">').text("Save"))
         .append($('<button type="button" class="btn btn-sm btn-outline-danger" data-member-action="delete">')
           .attr("data-member-id", member.id)
           .prop("disabled", currentMembers.length <= 1)
@@ -89,11 +89,11 @@
       const preview = $('<div class="d-flex align-items-center gap-2 mb-2" data-picked-pokemon>');
       renderPickedPokemon(preview, null);
       form.append(preview);
-      form.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-pokemon-picker-open>')
+      form.append($('<button type="button" class="btn btn-sm btn-outline-light mt-2" data-pokemon-picker-open>')
         .text("Choose Pokémon"));
-      form.append($("<label>").addClass("form-label small mt-2").attr("for", "newMemberNickname" + slot).text("Nickname"));
+      form.append($("<label>").addClass("form-label small mt-3 d-block").attr("for", "newMemberNickname" + slot).text("Nickname"));
       form.append($("<input>").attr({ id: "newMemberNickname" + slot, type: "text", maxlength: 50 })
-        .addClass("form-control").val(""));
+        .addClass("form-control bg-dark text-light border-secondary w-100").val(""));
       form.append($('<button type="submit" class="btn btn-sm btn-primary mt-2">').text("Add"));
       body.append(form);
     }
