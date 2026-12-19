@@ -13,6 +13,10 @@ Flight::route('GET /pokemon', function () {
     }
 });
 
+Flight::route('GET /pokemon/import-preview/@dex_number:[0-9]+', function ($dex_number) {
+    Flight::json(Flight::pokemon_service()->preview_import($dex_number));
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware(['admin']));
+
 Flight::route('GET /pokemon/@id:[0-9]+', function ($id) {
     Flight::json(Flight::pokemon_service()->get_by_id($id));
 });

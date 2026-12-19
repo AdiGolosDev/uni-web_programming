@@ -2,6 +2,9 @@
   const rest = window.PokePlannerRest;
 
   window.PokePlannerCommentService = {
+    getAll: function () {
+      return rest.get("/comments");
+    },
     getByTeam: function (teamId) {
       return rest.get("/teams/" + encodeURIComponent(teamId) + "/comments", { optionalAuth: true });
     },

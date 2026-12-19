@@ -42,6 +42,92 @@
         },
         "fetched_at": "2026-11-19T21:27:55+00:00"
     },
+    "7": {
+        "height_m": 0.5,
+        "weight_kg": 9,
+        "abilities": [
+            {
+                "name": "Torrent",
+                "is_hidden": false
+            },
+            {
+                "name": "Rain Dish",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png",
+        "description": "It hides in its shell to protect itself, then strikes back with spouts of water at every opportunity.",
+        "evolution_chain": {
+            "name": "Squirtle",
+            "dex_number": 7,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Wartortle",
+                    "dex_number": 8,
+                    "min_level": 16,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Blastoise",
+                            "dex_number": 9,
+                            "min_level": 36,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-19T12:35:55+00:00"
+    },
+    "8": {
+        "height_m": 1,
+        "weight_kg": 22.5,
+        "abilities": [
+            {
+                "name": "Torrent",
+                "is_hidden": false
+            },
+            {
+                "name": "Rain Dish",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/8.png",
+        "description": "When tapped on its head, this Pokémon will pull it in, but its tail will still stick out a little bit.",
+        "evolution_chain": {
+            "name": "Squirtle",
+            "dex_number": 7,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Wartortle",
+                    "dex_number": 8,
+                    "min_level": 16,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Blastoise",
+                            "dex_number": 9,
+                            "min_level": 36,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-19T12:36:14+00:00"
+    },
     "10": {
         "height_m": 0.3,
         "weight_kg": 2.9,

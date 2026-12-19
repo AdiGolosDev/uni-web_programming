@@ -94,7 +94,7 @@ in `js/components/`.
 | `teams`             | `teams.html`                  | tabs: **Your teams** (trainer/admin), **Public teams** (everyone)                          | static draft                              |
 | `analysis`          | `analysis.html`               | everyone; owner-only Change buttons                                                        | static draft (one sample team)            |
 | `profile`           | `profile.html`               | trainer, admin                                                                             | connected: edit bio, favorite Pokémon, current game; delete own account |
-| `admin`              | `admin.html`                  | admin only (tabs: Users, Games, Types; remaining admin tabs planned for Phase 8b-2)       | connected admin shell; backend enforces access |
+| `admin`              | `admin.html`                  | admin only (tabs: Users, Games, Types, Pokémon, Type chart, Teams, Comments, Team members) | connected admin panel; backend enforces access |
 | `login`, `register` | `login.html`, `register.html` | guests                                                                                     | static draft                              |
 | `error_404`         | `404.html`                    | everyone                                                                                   | done                                      |
 

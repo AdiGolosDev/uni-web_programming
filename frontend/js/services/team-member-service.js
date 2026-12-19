@@ -2,6 +2,9 @@
   const rest = window.PokePlannerRest;
 
   window.PokePlannerTeamMemberService = {
+    getAll: function () {
+      return rest.get("/team-members");
+    },
     getByTeam: function (teamId) {
       return rest.get("/teams/" + encodeURIComponent(teamId) + "/members", { optionalAuth: true });
     },

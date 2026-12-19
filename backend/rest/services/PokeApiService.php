@@ -13,6 +13,70 @@ require_once __DIR__ . '/../../utils/Logger.php';
 class PokeApiService {
     const UNAVAILABLE = 'Pokémon details are temporarily unavailable. Please try again later.';
 
+    public function preview_pokemon($dex_number) {
+        $cache = $this->cache_read();
+        $cached = $cache[(string) $dex_number]['import_preview'] ?? null;
+        if (is_array($cached)) {
+            Logger::info("PokeAPI import preview #$dex_number: found in cache");
+            return $cached;
+        }
+
+        Logger::info("PokeAPI import preview #$dex_number: not in cache, calling PokeAPI");
+        $pokemon = $this->call("pokemon/$dex_number");
+        $species = $this->call("pokemon-species/$dex_number");
+        if (!isset($pokemon['id'], $pokemon['name'], $pokemon['types'], $pokemon['stats'])
+            || !is_array($pokemon['types']) || !is_array($pokemon['stats'])
+            || !isset($species['generation']['name'])) {
+            $this->bad_data("pokemon/$dex_number");
+        }
+
+        $types = $pokemon['types'];
+        usort($types, fn($left, $right) => (int) ($left['slot'] ?? 0) <=> (int) ($right['slot'] ?? 0));
+        $type_names = [];
+        foreach ($types as $type) {
+            if (isset($type['type']['name'])) {
+                $type_names[] = strtolower((string) $type['type']['name']);
+            }
+        }
+        $generation = $this->generation_number($species['generation']['name']);
+        if (count($type_names) < 1 || count($type_names) > 2 || $generation === null) {
+            $this->bad_data("pokemon-species/$dex_number");
+        }
+
+        $stats = [];
+        $stat_names = [
+            'hp' => 'hp',
+            'attack' => 'attack',
+            'defense' => 'defense',
+            'special-attack' => 'sp_atk',
+            'special-defense' => 'sp_def',
+            'speed' => 'speed',
+        ];
+        foreach ($pokemon['stats'] as $stat) {
+            $name = $stat['stat']['name'] ?? '';
+            if (isset($stat_names[$name], $stat['base_stat'])) {
+                $stats[$stat_names[$name]] = (int) $stat['base_stat'];
+            }
+        }
+        if (count($stats) !== count($stat_names)) {
+            $this->bad_data("pokemon/$dex_number");
+        }
+
+        $preview = [
+            'dex_number' => (int) $pokemon['id'],
+            'name' => $this->pretty($pokemon['name']),
+            'generation' => $generation,
+            'type_names' => $type_names,
+            'sprite_url' => $pokemon['sprites']['other']['official-artwork']['front_default']
+                ?? $pokemon['sprites']['front_default']
+                ?? null,
+            ...$stats,
+        ];
+        $this->cache_update($dex_number, ['import_preview' => $preview]);
+        Logger::info("PokeAPI import preview #$dex_number: loaded and cached");
+        return $preview;
+    }
+
     public function details($dex_number) {
         $dex_number = (int) $dex_number;
 
@@ -152,6 +216,21 @@ class PokeApiService {
         return ucwords(str_replace('-', ' ', (string) $name));
     }
 
+    private function generation_number($generation_name) {
+        $generations = [
+            'generation-i' => 1,
+            'generation-ii' => 2,
+            'generation-iii' => 3,
+            'generation-iv' => 4,
+            'generation-v' => 5,
+            'generation-vi' => 6,
+            'generation-vii' => 7,
+            'generation-viii' => 8,
+            'generation-ix' => 9,
+        ];
+        return $generations[$generation_name] ?? null;
+    }
+
     // ---------- cache: database/pokemon_details.json, one entry per Pokédex number ----------
     private function cache_get($dex) {
         $entry = $this->cache_read()[(string) $dex] ?? null;
@@ -159,7 +238,8 @@ class PokeApiService {
             return null;
         }
         unset($entry['fetched_at']);
-        return $entry;
+        unset($entry['import_preview']);
+        return $entry === [] ? null : $entry;
     }
 
     private function cache_read() {
@@ -180,9 +260,13 @@ class PokeApiService {
     }
 
     private function cache_put($dex, $details) {
+        $this->cache_update($dex, $details);
+    }
+
+    private function cache_update($dex, $updates) {
         $file = Config::POKEAPI_CACHE_FILE();
         $cache = $this->cache_read();
-        $cache[(string) $dex] = $details + ['fetched_at' => date('c')];
+        $cache[(string) $dex] = array_merge($cache[(string) $dex] ?? [], $updates, ['fetched_at' => date('c')]);
         ksort($cache, SORT_NUMERIC);
 
         $json = json_encode($cache, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

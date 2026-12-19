@@ -26,6 +26,9 @@
       const user = window.PokePlannerAuth.getUser();
       return rest.get("/users/" + encodeURIComponent(user.id) + "/teams");
     },
+    getAll: function () {
+      return rest.get("/teams");
+    },
     getById: function (id) {
       return rest.get("/teams/" + encodeURIComponent(id), { optionalAuth: true });
     },

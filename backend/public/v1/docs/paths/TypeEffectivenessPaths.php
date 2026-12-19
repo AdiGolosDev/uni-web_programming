@@ -38,7 +38,8 @@ class TypeEffectivenessPaths
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TypeMatchupInput')),
         responses: [
             new OA\Response(response: 201, description: 'Created matchup', content: new OA\JsonContent(ref: '#/components/schemas/TypeMatchup')),
-            new OA\Response(response: 400, description: 'Invalid data, unknown type or pair already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 400, description: 'Invalid data or unknown type', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 409, description: 'Attacker/defender pair already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postTypeEffectiveness() {}

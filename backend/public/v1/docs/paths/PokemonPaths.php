@@ -52,6 +52,25 @@ class PokemonPaths
     )]
     public function getPokemonById() {}
 
+    #[OA\Get(
+        path: '/pokemon/import-preview/{dex_number}',
+        security: [['bearerAuth' => []]],
+        tags: ['pokemon', 'external API'],
+        summary: 'Preview an unsaved Pokémon from PokéAPI',
+        description: 'Fetches fields for the create form using a Pokédex number. Does not create or update a database row. Successful previews are cached.',
+        parameters: [
+            new OA\Parameter(name: 'dex_number', in: 'path', required: true, example: 6, schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 9999))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Create-form fields', content: new OA\JsonContent(ref: '#/components/schemas/PokemonInput')),
+            new OA\Response(response: 400, description: 'Invalid Pokédex number', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Authentication required', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admin role required', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 503, description: 'PokéAPI is unavailable', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+        ]
+    )]
+    public function getPokemonImportPreview() {}
+
     #[OA\Post(
         path: '/pokemon',
         security: [['bearerAuth' => []]],
@@ -123,7 +142,7 @@ class PokemonPaths
                 content: new OA\JsonContent(ref: '#/components/schemas/Message')
             ),
             new OA\Response(
-                response: 400,
+                response: 409,
                 description: 'The Pokémon is used in existing teams',
                 content: new OA\JsonContent(ref: '#/components/schemas/Error')
             ),
