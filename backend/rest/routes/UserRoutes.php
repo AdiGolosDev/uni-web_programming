@@ -32,7 +32,7 @@ Flight::route('PUT /users/@id:[0-9]+', function ($id) {
 
 Flight::route('PUT /users/@id:[0-9]+/role', function ($id) {
     $data = Flight::request()->data->getData();
-    Flight::json(Flight::user_service()->change_role($id, $data['role'] ?? null));
+    Flight::json(Flight::user_service()->change_role($id, $data['role'] ?? null, Flight::get('current_user')));
 })->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware(['admin']));
 
 Flight::route('DELETE /users/@id:[0-9]+', function ($id) {

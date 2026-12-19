@@ -93,7 +93,7 @@ in `js/components/`.
 | `pokedex`           | `pokedex.html`                | everyone (live PokéAPI details: trainers only)                                             | static draft, becomes a DataTable         |
 | `teams`             | `teams.html`                  | tabs: **Your teams** (trainer/admin), **Public teams** (everyone)                          | static draft                              |
 | `analysis`          | `analysis.html`               | everyone; owner-only Change buttons                                                        | static draft (one sample team)            |
-| `profile`           | `profile.html`                | trainer, admin                                                                             | undecided / optional                      |
+| `profile`           | `profile.html`               | trainer, admin                                                                             | connected: edit bio, favorite Pokémon, current game; delete own account |
 | `administration`    | `admin.html`                  | admin only (tabs: Users, Pokémon, Teams, Games, Comments, Types, Type chart, Team members) | static mockup; access is not enforced yet |
 | `login`, `register` | `login.html`, `register.html` | guests                                                                                     | static draft                              |
 | `error_404`         | `404.html`                    | everyone                                                                                   | done                                      |

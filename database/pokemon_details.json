@@ -317,5 +317,30 @@
             ]
         },
         "fetched_at": "2026-11-19T21:18:40+00:00"
+    },
+    "249": {
+        "height_m": 5.2,
+        "weight_kg": 216,
+        "abilities": [
+            {
+                "name": "Pressure",
+                "is_hidden": false
+            },
+            {
+                "name": "Multiscale",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
+        "description": "It sleeps in a deep-sea trench. If it flaps its wings, it is said to cause a 40-day storm.",
+        "evolution_chain": {
+            "name": "Lugia",
+            "dex_number": 249,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": []
+        },
+        "fetched_at": "2026-12-19T11:23:36+00:00"
     }
 }

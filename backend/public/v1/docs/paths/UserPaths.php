@@ -19,9 +19,11 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Get one user',
+        description: 'Users can read themselves; admins can read any user. Password hashes are never returned.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'The user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
+            new OA\Response(response: 403, description: 'Only the user or an admin may read this account', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -32,9 +34,11 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Profile with the favorite Pokémon and the game currently played',
+        description: 'Users can read themselves; admins can read any user profile.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'The profile', content: new OA\JsonContent(ref: '#/components/schemas/UserProfile')),
+            new OA\Response(response: 403, description: 'Only the user or an admin may read this profile', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
@@ -85,11 +89,12 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Update a profile',
-        description: 'The role cannot be changed here. The password is only changed when one is sent.',
+        description: 'Users can update themselves; admins can update any user. The role cannot be changed here. Trainer email changes are ignored. The password is only changed when one is sent.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 2, schema: new OA\Schema(type: 'integer'))],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UserInput')),
         responses: [
             new OA\Response(response: 200, description: 'Updated user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
+            new OA\Response(response: 403, description: 'Only the user or an admin may update this account', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 400, description: 'Invalid data, or username/email already taken', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -101,11 +106,12 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Change the role of a user',
-        description: 'The last admin cannot be demoted.',
+        description: 'Only admins may change roles. An admin cannot change their own role; the last admin cannot be demoted.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 2, schema: new OA\Schema(type: 'integer'))],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/RoleInput')),
         responses: [
             new OA\Response(response: 200, description: 'Updated user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
+            new OA\Response(response: 403, description: 'Admins cannot change their own role', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 400, description: 'Unknown role, or this is the last admin', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -117,11 +123,12 @@ class UserPaths
         security: [['bearerAuth' => []]],
         tags: ['users'],
         summary: 'Delete a user',
-        description: 'Also deletes the user\'s teams (with members) and comments. The last admin cannot be deleted.',
+        description: 'Users may delete themselves; admins may delete other users. Admins cannot delete their own account. Deleting a user cascades to their teams, team members and comments. The last admin cannot be deleted.',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 2, schema: new OA\Schema(type: 'integer'))],
         responses: [
             new OA\Response(response: 200, description: 'Deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'This is the last admin', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only the user or an admin may delete this account; admins cannot delete themselves', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

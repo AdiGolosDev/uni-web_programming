@@ -13,6 +13,7 @@ $(document).ready(function () {
     pokedex: window.PokePlannerPokedexPage,
     teams: window.PokePlannerTeamsPage,
     analysis: window.PokePlannerAnalysisPage,
+    profile: window.PokePlannerProfilePage,
   };
 
   Object.keys(pages).forEach(function (view) {
@@ -30,6 +31,7 @@ $(document).ready(function () {
     $("#userAuthControls").toggleClass("d-none", !user).toggleClass("d-flex", Boolean(user));
     $("#navUserName").text(user ? user.username : "");
     $("#adminNavItem").toggleClass("d-none", !user || user.role !== "admin");
+    $("#profileNavItem").toggleClass("d-none", !user);
   }
 
   function guardView(view) {
@@ -42,6 +44,11 @@ $(document).ready(function () {
     if (view === "administration" && user.role !== "admin") {
       rest.showMessage("You do not have permission to access the administration page.", "danger");
       window.location.hash = "#home";
+      return false;
+    }
+    if (view === "profile" && !user) {
+      rest.showMessage("Please log in to view your profile.", "warning");
+      window.location.hash = "#login";
       return false;
     }
     if ((view === "login" || view === "register") && user) {

@@ -56,6 +56,9 @@ class UserService extends BaseService {
         $current = $this->without_hash(parent::get_by_id($id));
         $entity = $this->prepare($entity);
         $entity['role'] = $current['role'];
+        if ($current_user['role'] !== Roles::ADMIN) {
+            $entity['email'] = $current['email'];
+        }
 
         if (isset($entity['password']) && trim((string) $entity['password']) !== '') {
             if (is_string($entity['password'])) {
@@ -70,19 +73,28 @@ class UserService extends BaseService {
         return $this->without_hash(parent::get_by_id($id));
     }
 
-    public function change_role($id, $role) {
-        $user = $this->get_by_id($id);
+    public function change_role($id, $role, $current_user = null) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        if ((int) $current_user['id'] === (int) $id) {
+            throw new ForbiddenException('Admins cannot change their own role.');
+        }
+        $user = $this->get_by_id($id, $current_user);
         Validator::one_of($role, 'role', Roles::all());
         if ($user['role'] === Roles::ADMIN && $role !== Roles::ADMIN) {
             $this->assert_not_last_admin();
         }
         $this->dao->update(['role' => $role], $id);
-        return $this->get_by_id($id);
+        return $this->get_by_id($id, $current_user);
     }
 
     public function delete($id, $current_user = null) {
         $this->assert_self_or_admin($id, $current_user);
         $user = $this->without_hash(parent::get_by_id($id));
+        if ($current_user['role'] === Roles::ADMIN && (int) $current_user['id'] === (int) $id) {
+            throw new ForbiddenException('Admins cannot delete their own account.');
+        }
         if ($user['role'] === Roles::ADMIN) {
             $this->assert_not_last_admin();
         }
