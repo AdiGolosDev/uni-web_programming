@@ -64,7 +64,7 @@
     });
 
     if ($.fn.DataTable) {
-      table.DataTable({ pageLength: 25, order: [[0, "asc"]], destroy: true });
+      table.DataTable({ pageLength: 25, order: [[0, "asc"]], destroy: true, dom: "lrtip" });
     }
     $("#pokedexResultCount").text(filteredPokemon().length + " Pokémon");
   }

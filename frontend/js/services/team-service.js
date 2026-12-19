@@ -24,7 +24,6 @@
     listPublic: listPublic,
     listMine: function () {
       const user = window.PokePlannerAuth.getUser();
-      if (user.role === "admin") return rest.get("/teams");
       return rest.get("/users/" + encodeURIComponent(user.id) + "/teams");
     },
     getById: function (id) {

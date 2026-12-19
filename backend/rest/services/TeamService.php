@@ -131,11 +131,35 @@ class TeamService extends BaseService {
 
     public function add($entity, $current_user = null) {
         $current_user = $this->require_user($current_user);
-        if ($current_user['role'] !== Roles::ADMIN) {
-            $entity['user_id'] = $current_user['id'];
+        $members = $entity['members'] ?? null;
+        if (!is_array($members) || count($members) < 1 || count($members) > 6) {
+            throw new ValidationException('A team must contain between 1 and 6 Pokémon.');
         }
-        $created = parent::add($this->empty_to_null($entity, ['challenge', 'description']));
-        return $this->dao->get_details($created['id']);
+        $members = array_values($members);
+        unset($entity['members']);
+
+        $entity['user_id'] = $current_user['id'];
+
+        $this->dao->begin_transaction();
+        try {
+            $created = parent::add($this->empty_to_null($entity, ['challenge', 'description']));
+            $member_service = new TeamMemberService();
+            foreach ($members as $index => $member) {
+                if (!is_array($member)) {
+                    throw new ValidationException('Each team member must be an object.');
+                }
+                $member['team_id'] = $created['id'];
+                if (!isset($member['slot'])) {
+                    $member['slot'] = $index + 1;
+                }
+                $member_service->add($member, $current_user);
+            }
+            $this->dao->commit();
+            return $this->dao->get_details($created['id']);
+        } catch (Throwable $e) {
+            $this->dao->rollback();
+            throw $e;
+        }
     }
 
     public function update($entity, $id, $current_user = null) {
@@ -156,7 +180,10 @@ class TeamService extends BaseService {
         if (!$team) {
             throw new NotFoundException("{$this->entity_name} not found.");
         }
-        $this->assert_team_writable($team, $current_user);
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to delete this team.');
+        }
         $this->dao->delete($id);
     }
 
@@ -172,7 +199,7 @@ class TeamService extends BaseService {
 
     public function assert_team_writable($team, $current_user = null) {
         $current_user = $this->require_user($current_user);
-        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+        if ((int) $team['user_id'] !== (int) $current_user['id']) {
             throw new ForbiddenException('You do not have permission to modify this team.');
         }
     }

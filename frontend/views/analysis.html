@@ -25,6 +25,7 @@
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 id="analysisTeamName" class="mb-0"></h1>
         <span id="analysisChallengeBadge" class="badge bg-info d-none"></span>
+        <button type="button" id="analysisDeleteTeamButton" class="btn btn-sm btn-outline-danger ms-auto d-none">Delete team</button>
       </div>
       <div class="row row-cols-2 row-cols-md-4 g-3 mb-4 text-center">
         <div class="col"><div class="card h-100"><div class="card-body py-3"><div id="analysisMemberCount" class="display-6">0 / 6</div><small class="text-body-secondary">Pokémon</small></div></div></div>
@@ -32,7 +33,20 @@
       </div>
 
       <h2 class="h5">Team members</h2>
+      <div id="analysisPokemonPickerPanel" class="card mb-3 d-none">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h3 id="analysisPokemonPickerTitle" class="h6 mb-0"></h3>
+            <button type="button" id="analysisPokemonPickerClose" class="btn btn-sm btn-outline-secondary">Close picker</button>
+          </div>
+          <label for="analysisPokemonPickerSearch" class="visually-hidden">Search Pokémon</label>
+          <input type="search" class="form-control mb-3" id="analysisPokemonPickerSearch" placeholder="Search Pokémon by name or number">
+          <p id="analysisPokemonPickerMessage" class="small text-body-secondary d-none"></p>
+          <div id="analysisPokemonPickerResults" class="row row-cols-2 row-cols-md-3 g-2"></div>
+        </div>
+      </div>
       <div id="analysisMembers" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4"></div>
+      <p id="analysisMemberRuleMessage" class="alert alert-info d-none" role="status"></p>
       <form id="swapMembersForm" class="row g-2 align-items-end mb-4 d-none">
         <div class="col-5 col-md-4">
           <label for="swapSlotA" class="form-label">First slot</label>

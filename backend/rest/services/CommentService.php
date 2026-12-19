@@ -69,7 +69,7 @@ class CommentService extends BaseService {
 
     public function delete($id, $current_user = null) {
         $comment = parent::get_by_id($id);
-        $this->assert_comment_writable($comment, $current_user);
+        $this->assert_comment_deletable($comment, $current_user);
         $this->dao->delete($id);
     }
 
@@ -96,8 +96,17 @@ class CommentService extends BaseService {
         $current_user = $this->require_user($current_user);
         $team = $this->team_dao->get_by_id($comment['team_id']);
         (new TeamService())->assert_team_readable($team, $current_user);
-        if ($current_user['role'] !== Roles::ADMIN && (int) $comment['user_id'] !== (int) $current_user['id']) {
+        if ((int) $comment['user_id'] !== (int) $current_user['id']) {
             throw new ForbiddenException('You do not have permission to modify this comment.');
+        }
+    }
+
+    private function assert_comment_deletable($comment, $current_user) {
+        $current_user = $this->require_user($current_user);
+        $team = $this->team_dao->get_by_id($comment['team_id']);
+        (new TeamService())->assert_team_readable($team, $current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $comment['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to delete this comment.');
         }
     }
 

@@ -5,7 +5,6 @@ require_once __DIR__ . '/../dao/TeamDao.php';
 require_once __DIR__ . '/../dao/PokemonDao.php';
 require_once __DIR__ . '/../dao/GameDao.php';
 require_once __DIR__ . '/TeamService.php';
-require_once __DIR__ . '/../../utils/Roles.php';
 
 class TeamMemberService extends BaseService {
     protected $entity_name = 'Team member';
@@ -57,14 +56,14 @@ class TeamMemberService extends BaseService {
 
     public function update($entity, $id, $current_user = null) {
         $current = parent::get_by_id($id);
+        $current_user = $this->require_user($current_user);
         $old_team = $this->team_dao->get_by_id($current['team_id']);
         (new TeamService())->assert_team_writable($old_team, $current_user);
-        $current_user = $this->require_user($current_user);
-        if ($current_user['role'] !== Roles::ADMIN
-            && isset($entity['team_id'])
-            && (int) $entity['team_id'] !== (int) $current['team_id']) {
+
+        if (isset($entity['team_id']) && (int) $entity['team_id'] !== (int) $current['team_id']) {
             throw new ForbiddenException('Team members cannot be moved to another team.');
         }
+
         $entity['team_id'] = $current['team_id'];
         $entity = $this->empty_to_null($entity, ['nickname']);
         $this->validate($entity, $id);
@@ -74,9 +73,30 @@ class TeamMemberService extends BaseService {
 
     public function delete($id, $current_user = null) {
         $member = parent::get_by_id($id);
-        $team = $this->team_dao->get_by_id($member['team_id']);
-        (new TeamService())->assert_team_writable($team, $current_user);
-        $this->dao->delete($id);
+        $team_id = (int) $member['team_id'];
+        $this->dao->begin_transaction();
+        try {
+            $team = $this->team_dao->get_by_id_for_update($team_id);
+            if (!$team) {
+                throw new NotFoundException('Team not found.');
+            }
+            $member = $this->dao->get_by_id_for_update($id);
+            if (!$member) {
+                throw new NotFoundException('Team member not found.');
+            }
+            if ((int) $member['team_id'] !== $team_id) {
+                throw new ValidationException('This team member changed teams. Reload and try again.');
+            }
+            (new TeamService())->assert_team_writable($team, $current_user);
+            if (count($this->dao->lock_by_team($team_id)) <= 1) {
+                throw new ValidationException('A team must contain at least one Pokémon.');
+            }
+            $this->dao->delete($id);
+            $this->dao->commit();
+        } catch (Throwable $e) {
+            $this->dao->rollback();
+            throw $e;
+        }
     }
 
     public function swap_slots($team_id, $slot_a, $slot_b, $current_user = null) {

@@ -15,8 +15,28 @@ Access levels:
   Pokémon in each slot, comment, edit own profile, and open live Pokémon details from the external PokéAPI.
 - **Admin**: everything a trainer can do, plus manage Pokémon, games, the type chart, users and comments.
 
+Admins are moderators, not impersonators. They can read every team, member and comment, delete any
+whole team or comment, and make changes to their own teams, members and comments. They cannot edit
+another user's team, members or comment. A member can never be moved to another team. Creating a
+team or comment always uses the authenticated user as its owner or author; body `user_id` values are
+ignored.
+
 Guest is **not** a database role. Roles are `trainer` and `admin` (enum on `users.role`).
 New registrations are always `trainer`.
+
+| Endpoint / action | Guest | Trainer | Admin |
+| --- | --- | --- | --- |
+| Read a public team, its members, comments and analysis | yes | yes | yes |
+| Read a private team, its members, comments and analysis | no | own team only | yes |
+| Read a member/comment by ID | no | follows parent team visibility | follows parent team visibility |
+| Create a team or comment | no | as self; comments on public teams | as self; comments on public teams |
+| Add/edit/delete/swap team members | no | own teams only | own teams only; no transfers |
+| Edit a team | no | own only | own only |
+| Delete a team | no | own only | any team |
+| Edit a comment | no | own only | own only |
+| Delete a comment | no | own only | any comment |
+| Global team/member/comment lists and all-user team/comment lists | no | no | yes |
+| Manage users/roles and catalog data | no | no | yes |
 
 ## Technology stack
 
@@ -36,7 +56,7 @@ frontend/            static SPA – only HTML, CSS and JS
   index.html         app shell, every <section> in <main id="spapp"> is one view
   views/             HTML templates loaded by spapp
   css/               spapp.css (from the course, unchanged except the animation), style.css (our styles)
-  js/                app.js, lib/jquery.spapp.js (from the course), services/ (all fetch calls, from M3/M4)
+  js/                app.js, lib/jquery.spapp.js (from the course), components/, pages/, services/
   assets/            images (img/)
 backend/             REST API – only PHP
   index.php          entry point (plain "hello world" JSON in M1, FlightPHP from week 05)
@@ -60,6 +80,10 @@ database/
   pokemon_details.json
 docs/                ERD (ERD.md + erd.png), AI_LOG.md
 ```
+
+Frontend scripts are separated by responsibility: only service files and `rest-client.js` call the
+backend; each `js/pages/` script initializes its view after spapp loads it; shared UI behavior belongs
+in `js/components/`.
 
 ## Views (one `<section>` in `index.html` per view)
 

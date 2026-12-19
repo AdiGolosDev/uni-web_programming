@@ -3,6 +3,9 @@
   let currentMembers = [];
   let availablePokemon = [];
   let canEditTeam = false;
+  let canDeleteTeam = false;
+  let currentGeneration = 9;
+  let pokemonPicker = null;
 
   function spriteUrl(pokemon) {
     if (pokemon.sprite_url) return pokemon.sprite_url;
@@ -15,18 +18,19 @@
     return $("<span>").addClass("badge type-badge type-" + typeClass + " me-1").text(name);
   }
 
-  function pokemonSelect(selectedId, generation, id) {
-    const select = $("<select>").addClass("form-select").attr("id", id).prop("required", true);
-    select.append($("<option>").val("").text("Choose a Pokémon"));
-    availablePokemon.filter((pokemon) => Number(pokemon.generation) <= generation).forEach(function (pokemon) {
-      select.append($("<option>").val(pokemon.id)
-        .prop("selected", String(pokemon.id) === String(selectedId))
-        .text("#" + String(pokemon.dex_number).padStart(3, "0") + " " + pokemon.name));
-    });
-    return select;
+  function renderPickedPokemon(area, pokemon) {
+    area.empty();
+    if (!pokemon) {
+      area.append($("<span>").addClass("small text-body-secondary").text("No Pokémon selected."));
+      return;
+    }
+    const name = pokemon.name || pokemon.pokemon_name;
+    area.append($('<img class="sprite-sm" width="36" height="36">')
+      .attr({ src: spriteUrl(pokemon), alt: name }));
+    area.append($("<span>").addClass("small").text(name));
   }
 
-  function memberCard(member, generation) {
+  function memberCard(member) {
     const col = $('<div class="col">');
     const card = $('<div class="card pokemon-card text-center h-100">');
     const body = $('<div class="card-body">')
@@ -39,35 +43,54 @@
     if (member.type2_name) body.append(typeBadge(member.type2_name));
 
     if (canEditTeam) {
-      const form = $('<form class="member-form text-start mt-3">').attr("data-member-id", member.id);
-      const pokemonLabel = $("<label>").addClass("form-label small").text("Pokémon");
-      const pokemon = pokemonSelect(member.pokemon_id, generation, "memberPokemon" + member.id);
-      pokemonLabel.attr("for", pokemon.attr("id"));
-      form.append(pokemonLabel, pokemon);
+      const form = $('<form class="member-form text-start mt-3">').attr({
+        "data-member-id": member.id,
+        "data-slot": member.slot,
+        "data-selected-pokemon-id": member.pokemon_id,
+      });
+      form.append($("<label>").addClass("form-label small").text("Pokémon"));
+      const preview = $('<div class="d-flex align-items-center gap-2 mb-2" data-picked-pokemon>');
+      renderPickedPokemon(preview, {
+        id: member.pokemon_id,
+        name: member.pokemon_name,
+        dex_number: member.dex_number,
+        sprite_url: member.sprite_url,
+      });
+      form.append(preview);
+      form.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-pokemon-picker-open>')
+        .text("Change Pokémon"));
       const nicknameLabel = $("<label>").addClass("form-label small mt-2").attr("for", "memberNickname" + member.id).text("Nickname");
       form.append(nicknameLabel, $("<input>").attr({ id: "memberNickname" + member.id, type: "text", maxlength: 50 })
         .addClass("form-control").val(member.nickname || ""));
       form.append($('<div class="d-flex gap-2 mt-2">')
         .append($('<button type="submit" class="btn btn-sm btn-outline-primary">').text("Save"))
         .append($('<button type="button" class="btn btn-sm btn-outline-danger" data-member-action="delete">')
-          .attr("data-member-id", member.id).text("Remove")));
+          .attr("data-member-id", member.id)
+          .prop("disabled", currentMembers.length <= 1)
+          .text("Remove")));
       body.append(form);
     }
 
     return col.append(card.append(body));
   }
 
-  function emptySlotCard(slot, generation) {
+  function emptySlotCard(slot) {
     const col = $('<div class="col">');
     const card = $('<div class="card h-100">');
     const body = $('<div class="card-body">')
       .append($("<span>").addClass("badge text-bg-secondary mb-2").text("Slot " + slot))
       .append($("<p>").addClass("text-body-secondary small").text("Empty slot"));
     if (canEditTeam) {
-      const form = $('<form class="add-member-form">').attr("data-slot", slot);
-      const pokemon = pokemonSelect("", generation, "newMemberPokemon" + slot);
-      const label = $("<label>").addClass("form-label small").attr("for", pokemon.attr("id")).text("Pokémon");
-      form.append(label, pokemon);
+      const form = $('<form class="add-member-form">').attr({
+        "data-slot": slot,
+        "data-selected-pokemon-id": "",
+      });
+      form.append($("<label>").addClass("form-label small").text("Pokémon"));
+      const preview = $('<div class="d-flex align-items-center gap-2 mb-2" data-picked-pokemon>');
+      renderPickedPokemon(preview, null);
+      form.append(preview);
+      form.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-pokemon-picker-open>')
+        .text("Choose Pokémon"));
       form.append($("<label>").addClass("form-label small mt-2").attr("for", "newMemberNickname" + slot).text("Nickname"));
       form.append($("<input>").attr({ id: "newMemberNickname" + slot, type: "text", maxlength: 50 })
         .addClass("form-control").val(""));
@@ -77,15 +100,15 @@
     return col.append(card.append(body));
   }
 
-  function renderMembers(generation) {
+  function renderMembers() {
     const area = $("#analysisMembers").empty();
     const occupied = new Set(currentMembers.map((member) => Number(member.slot)));
     currentMembers.forEach(function (member) {
-      area.append(memberCard(member, generation));
+      area.append(memberCard(member));
     });
     if (canEditTeam) {
       for (let slot = 1; slot <= 6; slot++) {
-        if (!occupied.has(slot)) area.append(emptySlotCard(slot, generation));
+        if (!occupied.has(slot)) area.append(emptySlotCard(slot));
       }
     }
 
@@ -96,6 +119,9 @@
       slots.forEach((slot) => select.append($("<option>").val(slot).text("Slot " + slot)));
     });
     $("#analysisMemberCount").text(currentMembers.length + " / 6");
+    $("#analysisMemberRuleMessage")
+      .text("A team must contain at least one Pokémon. Add another before removing this one.")
+      .toggleClass("d-none", !canEditTeam || currentMembers.length !== 1);
   }
 
   function renderAnalysis(analysis) {
@@ -139,16 +165,21 @@
 
   function commentItem(comment) {
     const user = window.PokePlannerAuth.getUser();
-    const canManage = Boolean(user) && (user.role === "admin" || Number(user.id) === Number(comment.user_id));
+    const isAuthor = Boolean(user) && Number(user.id) === Number(comment.user_id);
+    const canDelete = isAuthor || Boolean(user && user.role === "admin");
     const item = $('<li class="d-flex gap-3 mb-3">').attr("data-comment-id", comment.id);
     const content = $('<div class="flex-grow-1">');
     content.append($("<div>").append($("<strong>").text(comment.username || "Trainer"))
       .append($("<small>").addClass("text-body-secondary").text(" · " + (comment.created_at || ""))));
     content.append($("<p>").addClass("comment-body mb-1").text(comment.body));
-    if (canManage) {
+    if (isAuthor || canDelete) {
       const actions = $('<div class="d-flex gap-2">');
-      actions.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-comment-action="edit">').text("Edit"));
-      actions.append($('<button type="button" class="btn btn-sm btn-outline-danger" data-comment-action="delete">').text("Delete"));
+      if (isAuthor) {
+        actions.append($('<button type="button" class="btn btn-sm btn-outline-secondary" data-comment-action="edit">').text("Edit"));
+      }
+      if (canDelete) {
+        actions.append($('<button type="button" class="btn btn-sm btn-outline-danger" data-comment-action="delete">').text("Delete"));
+      }
       content.append(actions);
     }
     return item.append(content);
@@ -169,6 +200,11 @@
   }
 
   function loadAnalysis() {
+    currentTeam = null;
+    currentMembers = [];
+    canEditTeam = false;
+    canDeleteTeam = false;
+    $("#analysisDeleteTeamButton, #analysisPokemonPickerPanel").addClass("d-none");
     const teamId = window.sessionStorage.getItem("pokeplanner_selected_team");
     if (!teamId) {
       $("#analysisLoading").addClass("d-none");
@@ -192,9 +228,10 @@
       currentMembers = results[1];
       availablePokemon = results[4];
       const game = results[5].find((entry) => String(entry.id) === String(team.game_id));
-      const generation = game ? Number(game.generation) : 9;
+      currentGeneration = game ? Number(game.generation) : 9;
       const user = window.PokePlannerAuth.getUser();
-      canEditTeam = Boolean(user) && (user.role === "admin" || Number(user.id) === Number(team.user_id));
+      canEditTeam = Boolean(user) && Number(user.id) === Number(team.user_id);
+      canDeleteTeam = Boolean(user) && user.role === "admin" && Number(user.id) !== Number(team.user_id);
 
       $("#analysisTeamName").text(team.name);
       $("#analysisTrainer").text(team.username || "Trainer");
@@ -203,9 +240,10 @@
       $("#analysisVisibility").text(Number(team.is_public) ? "Public" : "Private");
       $("#analysisDescription").text(team.description || "—");
       $("#analysisChallengeBadge").toggleClass("d-none", !team.challenge).text(team.challenge || "");
+      $("#analysisDeleteTeamButton").toggleClass("d-none", !canDeleteTeam);
       $("#analysisLoading").addClass("d-none");
       $("#analysisContent").removeClass("d-none");
-      renderMembers(generation);
+      renderMembers();
       renderAnalysis(results[2]);
       renderComments(results[3]);
     }).catch(function (error) {
@@ -221,14 +259,39 @@
   }
 
   function init() {
+    pokemonPicker = window.PokePlannerPokemonPicker.create({
+      panel: "#analysisPokemonPickerPanel",
+      title: "#analysisPokemonPickerTitle",
+      search: "#analysisPokemonPickerSearch",
+      message: "#analysisPokemonPickerMessage",
+      results: "#analysisPokemonPickerResults",
+      close: "#analysisPokemonPickerClose",
+    });
     $("#analysisMembers").off(".analysisPage")
+      .on("click.analysisPage", "[data-pokemon-picker-open]", function () {
+        if (!canEditTeam) return;
+        const form = $(this).closest("form");
+        pokemonPicker.open({
+          pokemon: availablePokemon,
+          generation: currentGeneration,
+          selectedId: form.attr("data-selected-pokemon-id"),
+          title: "Choose Pokémon for slot " + form.attr("data-slot"),
+          onSelect: function (pokemon) {
+            form.attr("data-selected-pokemon-id", pokemon.id);
+            renderPickedPokemon(form.find("[data-picked-pokemon]"), pokemon);
+          },
+        });
+      })
       .on("submit.analysisPage", ".member-form", function (event) {
         event.preventDefault();
         const form = $(this);
         const id = form.attr("data-member-id");
         const member = currentMembers.find((entry) => String(entry.id) === String(id));
-        const pokemonId = form.find("select").val();
-        if (!member || !pokemonId) return;
+        const pokemonId = form.attr("data-selected-pokemon-id");
+        if (!member || !pokemonId) {
+          window.PokePlannerRest.showMessage("Choose a Pokémon before saving.", "warning");
+          return;
+        }
         window.PokePlannerTeamMemberService.update(id, {
           team_id: currentTeam.id,
           pokemon_id: Number(pokemonId),
@@ -239,8 +302,11 @@
       .on("submit.analysisPage", ".add-member-form", function (event) {
         event.preventDefault();
         const form = $(this);
-        const pokemonId = form.find("select").val();
-        if (!pokemonId) return;
+        const pokemonId = form.attr("data-selected-pokemon-id");
+        if (!pokemonId) {
+          window.PokePlannerRest.showMessage("Choose a Pokémon before adding it.", "warning");
+          return;
+        }
         window.PokePlannerTeamMemberService.add({
           team_id: currentTeam.id,
           pokemon_id: Number(pokemonId),
@@ -249,10 +315,27 @@
         }).then(refresh);
       })
       .on("click.analysisPage", "[data-member-action='delete']", function () {
+        if (currentMembers.length <= 1) {
+          window.PokePlannerRest.showMessage("A team must contain at least one Pokémon.", "warning");
+          return;
+        }
         const id = $(this).attr("data-member-id");
         if (!window.confirm("Remove this Pokémon from the team?")) return;
         window.PokePlannerTeamMemberService.remove(id).then(refresh);
       });
+
+    $("#analysisDeleteTeamButton").off("click.analysisPage").on("click.analysisPage", function () {
+      if (!currentTeam || !canDeleteTeam || !window.confirm("Delete this team and its members and comments?")) return;
+      const button = $(this).prop("disabled", true);
+      window.PokePlannerTeamService.remove(currentTeam.id).then(function () {
+        window.sessionStorage.removeItem("pokeplanner_selected_team");
+        window.PokePlannerRest.showMessage("Team deleted.", "success");
+        window.location.hash = "#teams";
+      }).catch(function (error) {
+        window.PokePlannerRest.showMessage(error.message || "The team could not be deleted.", "danger");
+        button.prop("disabled", false);
+      });
+    });
 
     $("#swapMembersForm").off("submit.analysisPage").on("submit.analysisPage", function (event) {
       event.preventDefault();

@@ -42,6 +42,49 @@
         },
         "fetched_at": "2026-11-19T21:27:55+00:00"
     },
+    "10": {
+        "height_m": 0.3,
+        "weight_kg": 2.9,
+        "abilities": [
+            {
+                "name": "Shield Dust",
+                "is_hidden": false
+            },
+            {
+                "name": "Run Away",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10.png",
+        "description": "It releases a stench from its red antennae to repel enemies. It grows by molting repeatedly.",
+        "evolution_chain": {
+            "name": "Caterpie",
+            "dex_number": 10,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Metapod",
+                    "dex_number": 11,
+                    "min_level": 7,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Butterfree",
+                            "dex_number": 12,
+                            "min_level": 10,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-18T19:26:30+00:00"
+    },
     "22": {
         "height_m": 1.2,
         "weight_kg": 38,
@@ -75,6 +118,111 @@
             ]
         },
         "fetched_at": "2026-11-19T21:17:29+00:00"
+    },
+    "24": {
+        "height_m": 3.5,
+        "weight_kg": 65,
+        "abilities": [
+            {
+                "name": "Intimidate",
+                "is_hidden": false
+            },
+            {
+                "name": "Shed Skin",
+                "is_hidden": false
+            },
+            {
+                "name": "Unnerve",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/24.png",
+        "description": "To intimidate foes, it spreads its chest wide and makes eerie sounds by expelling air from its mouth.",
+        "evolution_chain": {
+            "name": "Ekans",
+            "dex_number": 23,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Arbok",
+                    "dex_number": 24,
+                    "min_level": 22,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-18T13:45:16+00:00"
+    },
+    "49": {
+        "height_m": 1.5,
+        "weight_kg": 12.5,
+        "abilities": [
+            {
+                "name": "Shield Dust",
+                "is_hidden": false
+            },
+            {
+                "name": "Tinted Lens",
+                "is_hidden": false
+            },
+            {
+                "name": "Wonder Skin",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/49.png",
+        "description": "When it attacks, it flaps its large wings violently to scatter its poisonous powder all around.",
+        "evolution_chain": {
+            "name": "Venonat",
+            "dex_number": 48,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Venomoth",
+                    "dex_number": 49,
+                    "min_level": 31,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-18T19:20:23+00:00"
+    },
+    "131": {
+        "height_m": 2.5,
+        "weight_kg": 220,
+        "abilities": [
+            {
+                "name": "Water Absorb",
+                "is_hidden": false
+            },
+            {
+                "name": "Shell Armor",
+                "is_hidden": false
+            },
+            {
+                "name": "Hydration",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
+        "description": "Able to understand human speech and very intelligent, it loves to swim in the sea with people on its back.",
+        "evolution_chain": {
+            "name": "Lapras",
+            "dex_number": 131,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": []
+        },
+        "fetched_at": "2026-12-18T13:48:49+00:00"
     },
     "133": {
         "height_m": 0.3,
