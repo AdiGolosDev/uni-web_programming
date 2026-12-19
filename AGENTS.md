@@ -10,10 +10,12 @@ game and see what the team is weak to (IT 2001 Web Programming course project, s
 
 Access levels:
 
-- **Guest** (not logged in): browse the Pokédex, public teams, team analyses and comments – read only.
-- **Trainer** (registered user): everything a guest can do, plus create/edit/delete own teams, choose the
-  Pokémon in each slot, comment, edit own profile, and open live Pokémon details from the external PokéAPI.
-- **Admin**: everything a trainer can do, plus manage Pokémon, games, the type chart, users and comments.
+- **Guest** (not logged in): browse the Pokédex and read public teams, analyses and comments – read only.
+- **Trainer** (registered user): everything a guest can do, plus manage own teams and members, comment on
+  public teams, edit own profile, change own password and delete own account.
+- **Admin**: can read every team, member and comment, including private data; delete any whole team or
+  comment; and manage users, roles and catalog data. Admins can manage their own teams, members and
+  comments, but cannot edit another user's team, members or comment.
 
 Admins are moderators, not impersonators. They can read every team, member and comment, delete any
 whole team or comment, and make changes to their own teams, members and comments. They cannot edit
@@ -36,7 +38,12 @@ New registrations are always `trainer`.
 | Edit a comment | no | own only | own only |
 | Delete a comment | no | own only | any comment |
 | Global team/member/comment lists and all-user team/comment lists | no | no | yes |
-| Manage users/roles and catalog data | no | no | yes |
+| Create a user account | no | no | yes |
+| Read or update user records | no | own account | any account |
+| Change password | no | own account only | own account only |
+| Delete an account | no | own account | other accounts only; cannot delete self |
+| Change a user's role | no | no | any other user; cannot change own role |
+| Manage catalog data (Pokémon, games, types and type chart) | no | no | yes |
 
 ## Technology stack
 
@@ -46,79 +53,89 @@ New registrations are always `trainer`.
 - **Backend:** PHP 8.4.1+, FlightPHP 3, MySQL, JWT for authentication. No other PHP framework.
 - **Database:** MySQL 8.
 - **External API:** PokéAPI (https://pokeapi.co), cURL
-- **Local server:** XAMPP (Apache + MySQL).
+- **Local development:** PHP built-in server (`server.php`) with MySQL. XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
 - **API Documentation** Swagger-php 6, Swagger UI
 
 ## Folder structure
 
 ```
-frontend/            static SPA – only HTML, CSS and JS
-  index.html         app shell, every <section> in <main id="spapp"> is one view
+server.php           PHP built-in server router for /frontend/ and /backend/
+frontend/            static SPA – HTML, CSS and JavaScript
+  index.html         app shell; each <section> in <main id="spapp"> is one view
   views/             HTML templates loaded by spapp
-  css/               spapp.css (from the course, unchanged except the animation), style.css (our styles)
-  js/                app.js, lib/jquery.spapp.js (from the course), components/, pages/, services/
-  assets/            images (img/)
-backend/             REST API – only PHP
-  index.php          entry point (plain "hello world" JSON in M1, FlightPHP from week 05)
-  config/            config.example.php (committed), config.php (NOT committed)
-  rest/routes/       presentation layer – FlightPHP routes
-  rest/services/     business logic layer
-  rest/dao/          data access layer (PDO)
-  middleware/        request logger, error handler, auth (401), role check (403)
-  public/v1/docs/
-    paths/           API documentation paths
-    swagger.php
-    index.html
-    doc_setup.php
-  logs/              info.log / error.log (NOT committed)
-  utils/             utility files
-  vendor/            NOT committed
-database/
-  pokeapi_csv/
-  import_data.py
-  pokeplanner.sql
-  pokemon_details.json
-docs/                ERD (ERD.md + erd.png), AI_LOG.md
+  css/spapp.css
+  js/app.js          routing, navbar and view guards
+  js/lib/            jquery.spapp.js
+  js/components/     shared UI components
+  js/pages/          *-page.js initializers for connected views
+  js/services/       rest-client.js and *-service.js API clients
+  assets/img/
+backend/             FlightPHP REST API
+  index.php          API entry point
+  .htaccess
+  composer.json
+  composer.lock
+  phinx.php
+  config/            config.example.php (committed), config.php (not committed)
+  rest/routes/       FlightPHP route declarations
+  rest/services/     business logic
+  rest/dao/          PDO data access
+  middleware/        auth, optional auth, role checks, request logging and errors
+  public/v1/docs/    OpenAPI paths, Swagger UI and setup
+  utils/             validation, logging, HTTP and exception helpers
+  logs/              info.log / error.log (ignored, not committed)
+  vendor/            Composer dependencies (not committed)
+database/            schema, seed data, PokéAPI CSVs and JSON response cache
+docs/                ERD (erd.md + erd.png), AI_LOG.md
 ```
 
-Frontend scripts are separated by responsibility: only service files and `rest-client.js` call the
-backend; each `js/pages/` script initializes its view after spapp loads it; shared UI behavior belongs
-in `js/components/`.
+Frontend naming and responsibilities: `js/pages/*-page.js` has an `init()` function for its view;
+`js/services/*-service.js` handles one backend entity. `rest-client.js` provides shared HTTP behavior.
+Only service files and `rest-client.js` call the backend. `app.js` handles routing, navbar and guards;
+shared UI behavior belongs in `js/components/`.
+
+Middleware and logging:
+
+- `AuthMiddleware` validates the bearer JWT and returns 401 when authentication is missing or invalid.
+- `OptionalAuthMiddleware` allows an absent token on public reads, but validates a token if supplied.
+- `RoleMiddleware` restricts authenticated users by role and returns 403 when the role is not allowed.
+- `RequestLogMiddleware` records method, path, status, user, role and duration in `backend/logs/info.log`.
+- `ErrorMiddleware` returns JSON errors and logs 401, 403 and server errors to `backend/logs/error.log`.
+  `Logger` sanitizes control characters; log files are ignored by Git.
 
 ## Views (one `<section>` in `index.html` per view)
 
 | Section id          | File                          | Who                                                                                        | Status                                    |
 | ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `home` (last)       | `home.html`                   | everyone                                                                                   | static draft                              |
-| `pokedex`           | `pokedex.html`                | everyone (live PokéAPI details: trainers only)                                             | static draft, becomes a DataTable         |
-| `teams`             | `teams.html`                  | tabs: **Your teams** (trainer/admin), **Public teams** (everyone)                          | static draft                              |
-| `analysis`          | `analysis.html`               | everyone; owner-only Change buttons                                                        | static draft (one sample team)            |
-| `profile`           | `profile.html`               | trainer, admin                                                                             | connected: edit bio, favorite Pokémon, current game; delete own account |
-| `admin`              | `admin.html`                  | admin only (tabs: Users, Games, Types, Pokémon, Type chart, Teams, Comments, Team members) | connected admin panel; backend enforces access |
-| `login`, `register` | `login.html`, `register.html` | guests                                                                                     | static draft                              |
-| `error_404`         | `404.html`                    | everyone                                                                                   | done                                      |
+| `home` (last)       | `home.html`                   | everyone                                                                                   | connected: featured Pokémon and public teams |
+| `pokedex`           | `pokedex.html`                | everyone; live details for trainers and admins                                            | connected DataTable, search and filters   |
+| `teams`             | `teams.html`                  | Your teams (trainer/admin); public teams (everyone)                                       | connected lists and team forms            |
+| `analysis`          | `analysis.html`               | everyone; owner-only edit controls; admins can delete other users' teams                  | connected analysis, members and comments  |
+| `profile`           | `profile.html`                | trainer, admin                                                                             | connected profile, username/password and account actions |
+| `admin`             | `admin.html`                  | admin only (Users, Games, Types, Pokémon, Type chart, Teams, Comments, Team members)       | connected admin panel; backend enforces access |
+| `login`, `register` | `login.html`, `register.html` | guests                                                                                     | connected authentication forms           |
+| `error_404`         | `404.html`                    | everyone                                                                                   | static not-found view                     |
 
 Hiding a menu item or button is only cosmetic. Access is enforced by the backend (401 / 403), never only in the UI.
 
 ## Database (8 tables)
 
 `users`, `games`, `types`, `type_effectiveness`, `pokemon`, `teams`, `team_members`, `comments`
-(see `docs/ERD.md`):
+(see `docs/erd.md`):
 
 - One modern type chart for all games; Pokémon are species only (no regional forms).
 - A Pokémon can be used in a game only if `pokemon.generation <= games.generation`.
 - The seed contains all 9 generations (1025 Pokemon, 37 games). Duplicate Pokémon in one team are allowed. Slots are 1–6.
+- The API requires teams to contain 1–6 members: creation validates the count transactionally, and deleting the last member is rejected.
 - `teams.challenge` is free text (e.g. Nuzlocke). Avatar = sprite of the user's favorite Pokémon (no upload).
 - `type_effectiveness` has a composite primary key, so it does not use the generic `getById`.
-- Planned (not confirmed): `pokemon.details_json` + `details_fetched_at` as the PokéAPI cache.
 
 ## External API rules (PokéAPI)
 
 - Called only from the backend, only for logged-in users, with a **5 second timeout**.
 - Success → `info.log`. Failure → `error.log` and a friendly "details temporarily unavailable" fallback.
 - The app must keep working (stored stats, teams, analysis) when PokéAPI is down.
-- Responses are cached in my database so each Pokémon is fetched at most once per refresh period,
-  as PokéAPI's fair-use policy asks.
+- Responses are cached in the filesystem JSON file `database/pokemon_details.json`, not in MySQL tables.
 
 ## Rules the AI must follow
 

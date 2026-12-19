@@ -42,6 +42,49 @@
         },
         "fetched_at": "2026-11-19T21:27:55+00:00"
     },
+    "3": {
+        "height_m": 2,
+        "weight_kg": 100,
+        "abilities": [
+            {
+                "name": "Overgrow",
+                "is_hidden": false
+            },
+            {
+                "name": "Chlorophyll",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
+        "description": "After a rainy day, the flower on its back smells stronger. The scent attracts other Pokémon.",
+        "evolution_chain": {
+            "name": "Bulbasaur",
+            "dex_number": 1,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Ivysaur",
+                    "dex_number": 2,
+                    "min_level": 16,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Venusaur",
+                            "dex_number": 3,
+                            "min_level": 32,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-19T14:36:19+00:00"
+    },
     "7": {
         "height_m": 0.5,
         "weight_kg": 9,
@@ -361,6 +404,44 @@
             ]
         },
         "fetched_at": "2026-12-18T19:20:23+00:00"
+    },
+    "73": {
+        "height_m": 1.6,
+        "weight_kg": 55,
+        "abilities": [
+            {
+                "name": "Clear Body",
+                "is_hidden": false
+            },
+            {
+                "name": "Liquid Ooze",
+                "is_hidden": false
+            },
+            {
+                "name": "Rain Dish",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/73.png",
+        "description": "In battle, it extends all 80 of its tentacles to entrap its opponent inside a poisonous net.",
+        "evolution_chain": {
+            "name": "Tentacool",
+            "dex_number": 72,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Tentacruel",
+                    "dex_number": 73,
+                    "min_level": 30,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-19T14:20:43+00:00"
     },
     "131": {
         "height_m": 2.5,

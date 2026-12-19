@@ -572,7 +572,7 @@
   function init() {
     entityModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("adminEntityModal"));
     $("#adminTabs").off(".adminPage").on("shown.bs.tab.adminPage", "[data-admin-entity]", function () {
-      loadEntity($(this).attr("data-admin-entity"));
+      loadEntity($(this).attr("data-admin-entity"), true);
     });
     $("#addAdminUser").off("click.adminPage").on("click.adminPage", function () {
       openEntityForm("users");
@@ -614,7 +614,8 @@
         if (record) removeRecord(kind, record);
       });
 
-    loadEntity("users");
+    const activeEntity = $("#adminTabs [data-admin-entity].active").attr("data-admin-entity") || "users";
+    loadEntity(activeEntity, true);
   }
 
   window.PokePlannerAdminPage = { init: init };

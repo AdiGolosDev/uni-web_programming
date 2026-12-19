@@ -1,12 +1,12 @@
 # PokéPlanner
 
-A Pokémon team builder and weakness analyzer. Build a team of up to 6 Pokémon for a specific game (like Pokémon Emerald Version) and instantly see what it is weak to and where it has gaps. Trainers can share teams publicly and comment on each other's teams, and anyone can browse the Pokédex without an account.
+A Pokémon team builder and weakness analyzer. Build a team of 1–6 Pokémon for a specific game (like Pokémon Emerald Version) and instantly see what it is weak to and where it has gaps. Trainers can share teams publicly and comment on each other's teams, and anyone can browse the Pokédex without an account.
 
 **Author:** Adi Golos
 
 **Course:** Web Programming
 
-**Status:** Milestone 4 / 5
+**Status:** Milestone 4 complete; Milestone 5 (deployment) next
 
 ---
 
@@ -25,30 +25,39 @@ It is a single-page application with a pure PHP REST backend, and it is designed
 
 ## Features
 
-- Public Pokédex with search, type and generation filters, and a base stat radar chart
-- "Show more details" on every Pokémon (logged-in users): live data from PokéAPI
+- Public Pokédex with search, type and generation filters, and a base-stat bar chart; team analysis uses a bar chart for weakness, resistance and immunity counts
+- "Show more details" on every Pokémon (logged-in trainers and admins): live data from PokéAPI
 - Public teams and comments, readable without an account
 - Registration and login with JWT authentication
-- Team builder with 6 slots (duplicates allowed, like in the games), game selection, an optional challenge field and live weakness analysis
-- Profile with a bio, a favorite Pokémon (its sprite is the avatar) and the game currently being played
-- Admin panel for Pokémon (with PokéAPI import), games, the type chart, users and comment moderation
+- Team builder with 1–6 slots (duplicates allowed, like in the games), game selection, an optional challenge field and live weakness analysis
+- Profile with a bio, a favorite Pokémon (its sprite is the avatar), the game currently being played, username/password changes and account deletion
+- Admin panel for users and roles, the Pokémon catalog (with PokéAPI import), games, types, the type chart and team/comment moderation
 
 ## Roles and access
 
-Side-note: Guests can view the Pokédex, public teams and related comments from users, but all other features (including the live Pokémon details) are locked behind sign-in.
+Guest means an unauthenticated visitor; it is not a database role. The database roles are `trainer` and `admin`. Guests can browse the Pokédex and read public teams, their analysis and comments.
 
-Trainer (User):
+| Action | Guest | Trainer | Admin |
+| --- | --- | --- | --- |
+| Read public teams, members, comments and analysis | yes | yes | yes |
+| Read private teams, members, comments and analysis | no | own teams only | yes |
+| Create a team or comment | no | as self; comments on public teams | as self; comments on public teams |
+| Add, edit, remove or swap team members | no | own teams only | own teams only; members cannot be transferred |
+| Edit a team | no | own teams only | own teams only |
+| Delete a whole team | no | own teams only | any team |
+| Edit a comment | no | own comments only | own comments only |
+| Delete a comment | no | own comments only | any comment |
+| Global team/member/comment lists and all-user team/comment lists | no | no | yes |
+| Create a user account | no | no | yes |
+| Read or update user records | no | own account | any account |
+| Change a password | no | own account | own account only |
+| Delete an account | no | own account | other accounts only; cannot delete self |
+| Manage user roles | no | no | other users' roles; cannot change own role |
+| Manage catalog data (Pokémon, games, types and type chart) | no | no | yes |
 
-- add/edit/delete own teams for available games, with an optional challenge name (e.g. Nuzlocke)
-- view live Pokémon details ("Show more details")
-- add/edit/delete own comments on other users' public teams
-- edit profile (bio, favorite Pokémon)/delete own account
+Trainers can edit their own profile and change their own username or password. Password changes require the current password. Admins can create, read, update and delete other user accounts, change other users' roles, and manage catalog data. They can read every team, member and comment, including private teams, and manage their own teams, members and comments. Admins are moderators, not impersonators: they cannot edit another user's team, members or comment, delete their own account or change their own role. Password changes remain self-only.
 
-Admin (in addition to user permissions):
-
-- delete any team, comment
-- manage pokemon catalog, games list, types and type charts
-- manage users and roles
+The API requires every team to contain 1–6 Pokémon. Team creation validates this in a transaction, and removing the final member is rejected.
 
 ### Test accounts
 
@@ -69,14 +78,14 @@ Admin (in addition to user permissions):
 | types              | The 18 Pokémon types                                                                                         |
 | type_effectiveness | The type chart: attacker type, defender type and multiplier (0, 0.5, 1 or 2)                                 |
 | games              | The games a team can be built for (name, generation, release year), managed by admins                        |
-| teams              | A user's named team for a game, with an optional challenge (e.g. Nuzlocke), public or private                |
+| teams              | A user's named team for a game, with an optional challenge (e.g. Nuzlocke), public or private; the API requires 1–6 members |
 | team_members       | Which Pokémon sit in which slot (1-6) of a team (many-to-many), plus nicknames                               |
 | comments           | Comments by users on public teams                                                                            |
 
 Key relationships:
 
 - A user has many teams and many comments, and can pick one favorite Pokémon and one currently played game.
-- A team belongs to one user and one game, and has up to 6 members (one per slot).
+- A team belongs to one user and one game, and has 1–6 members (one per slot).
 - A Pokémon has one or two types and can be in many teams, even twice in the same team.
 - A game is used by many teams. A Pokémon is allowed in a game if its generation is not newer than the game's.
 
@@ -86,22 +95,22 @@ ERD: draft version located in docs/erd.png
 
 **[PokéAPI](https://pokeapi.co)** - free and without an API key
 
-Everything the application's own logic needs (name, types, base stats, generation, sprite) is stored in the project's database, so the Pokédex, teams and weakness analysis never depend on the API. Extra information is fetched live through the backend when a logged-in user clicks **Show more details** on a Pokémon: height, weight, abilities, Pokédex description, evolution chain and official artwork. Guests see a "log in to see more details" prompt instead. Admins can also import a Pokémon by name or number to prefill the catalog form.
+Everything the application's own logic needs (name, types, base stats, generation, sprite) is stored in the project's database, so the Pokédex, teams and weakness analysis never depend on the API. Extra information is fetched live through the backend when a logged-in trainer or admin clicks **Show more details** on a Pokémon: height, weight, abilities, Pokédex description, evolution chain and official artwork. Guests see a "log in to see more details" prompt instead. Admins can import a Pokémon by its Pokédex number to prefill the catalog form.
 
-Calls use a 5 second timeout. Successes are written to the info log and failures to the error log. First-time calls to PokeAPI get stored in pokemon_details.json (calls with missing details ignored to avoid loading incomplete data into cache), as a cache for reuse later (complying to PokeAPI policy on API usage). If PokéAPI is unavailable, the details panel shows a "details temporarily unavailable" message, and the stored data and the rest of the application keep working.
+Calls use a 5 second timeout. Successes are written to the info log and failures to the error log. Complete results are cached in the `database/pokemon_details.json` file for reuse. If PokéAPI is unavailable, the details panel shows a "details temporarily unavailable" message, and the stored data and the rest of the application keep working.
 
 ## Tech stack
 
 - **Backend:** PHP, FlightPHP, PDO, MySQL, JWT, OpenAPI (Swagger)
 - **Frontend:** HTML, CSS, JavaScript, Bootstrap 5 (Bootswatch theme), Highcharts, DataTables
-- **Architecture:** single-page application, REST API, routes -> services -> DAOs, with middleware for authentication, authorization, request logging, error handling and rate limiting
+- **Architecture:** single-page application, REST API, routes -> services -> DAOs, with middleware for authentication, authorization, request logging and error handling
 
 ## Running locally
 
-1. Import `database/pokeplanner.sql` into MySQL.
+1. Import `database/pokeplanner.sql` into MySQL. **Warning:** this script drops and recreates the `pokeplanner` database. Back up any existing database with that name before importing.
 2. Copy `backend/config/config.example.php` to `backend/config/config.php` and set the database credentials and JWT secret.
 3. If dependencies are not installed yet, run `cd backend && composer install`, then return to the project root.
-4. From the project root, start the single local server:
+4. From the project root, start the PHP built-in server:
 
    ```sh
    php -S localhost:8000 server.php
@@ -110,39 +119,48 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 5. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
 
 The SPA derives its API base from the `/frontend/` page URL, so frontend requests use the same origin and do not require CORS configuration.
+XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
 
 ## Project structure
 
 ```
 server.php          PHP built-in server router for /frontend/ and /backend/
 backend/
+  .htaccess
   config/            config.example.php (config.php is not committed)
   rest/
     dao/
     routes/
     services/
-  middleware/
+  middleware/        auth, optional auth, role checks, request logging, errors
+  public/v1/docs/    OpenAPI/Swagger UI
   utils/
-  logs/              (not committed)
-  .htaccess
+  logs/              info.log and error.log (not committed)
+  vendor/            Composer dependencies (not committed)
+  index.php
   composer.json
   composer.lock
-  index.php
   phinx.php
 frontend/
-  css/
-  js/                router and services (shared REST client, auth)
+  css/               spapp.css
+  js/
+    app.js           routing, navbar and view guards
+    components/      shared UI components
+    lib/             spapp router
+    pages/           *-page.js initializers for connected views
+    services/        rest-client.js and *-service.js API clients
   views/             HTML templates
-  assets/
+  assets/img/
   index.html
 database/
   pokeapi_csv/       csv files used for seeding database
   import_data.py     python script for seeding data
   pokeplanner.sql
+  pokemon_details.json  PokéAPI response cache
 docs/
-  AI_LOG.md
   erd.md
   erd.png
+  AI_LOG.md
 AGENTS.md
 README.md
 .gitignore
