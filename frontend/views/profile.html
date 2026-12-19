@@ -1,0 +1,115 @@
+<h1 class="mb-1">My profile</h1>
+<p class="text-body-secondary mb-4">Manage your profile information and account.</p>
+
+<div id="profileLoading" class="text-body-secondary">Loading your profile...</div>
+<div id="profileError" class="alert alert-danger d-none" role="alert"></div>
+<div id="profileContent" class="d-none">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card team-card h-100">
+        <div class="card-body text-center">
+          <img id="profileAvatar" class="sprite-lg mb-2 d-none" width="96" height="96" alt="">
+          <h2 id="profileUsername" class="h4"></h2>
+          <div class="small text-body-secondary mb-3">Favorite Pokémon avatar</div>
+          <div id="profileFavoritePreview" class="d-flex align-items-center justify-content-center"></div>
+          <hr>
+          <h3 class="h6 text-start">Bio preview</h3>
+          <p id="profileBioPreview" class="text-start mb-0"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <form id="profileForm" class="card team-card">
+        <div class="card-body">
+          <div class="mb-3">
+            <label for="profileEmail" class="form-label">Email</label>
+            <input id="profileEmail" type="email" class="form-control" readonly>
+          </div>
+          <div class="mb-3">
+            <label for="profileRole" class="form-label">Role</label>
+            <input id="profileRole" type="text" class="form-control" readonly>
+          </div>
+          <div class="mb-3">
+            <label for="profileBio" class="form-label">Bio</label>
+            <textarea id="profileBio" class="form-control" rows="4" maxlength="500"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Favorite Pokémon</label>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="profileFavoritePickerButton" class="btn btn-outline-secondary">Choose Pokémon</button>
+            </div>
+            <div id="profilePokemonPickerPanel" class="card mt-3 d-none">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                  <h2 id="profilePokemonPickerTitle" class="h6 mb-0"></h2>
+                  <button type="button" id="profilePokemonPickerClose" class="btn btn-sm btn-outline-secondary">Close picker</button>
+                </div>
+                <label for="profilePokemonPickerSearch" class="visually-hidden">Search Pokémon</label>
+                <input type="search" class="form-control mb-3" id="profilePokemonPickerSearch" placeholder="Search Pokémon by name or number">
+                <p id="profilePokemonPickerMessage" class="small text-body-secondary d-none"></p>
+                <div id="profilePokemonPickerResults" class="row row-cols-2 row-cols-md-3 g-2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="profileGame" class="form-label">Currently playing</label>
+            <select id="profileGame" class="form-select"></select>
+          </div>
+          <button type="submit" id="saveProfileButton" class="btn btn-primary">Save profile</button>
+        </div>
+      </form>
+
+      <form id="profileUsernameForm" class="card team-card mt-3">
+        <div class="card-body">
+          <h2 class="h5">Change username</h2>
+          <div id="profileUsernameError" class="alert alert-danger d-none" role="alert"></div>
+          <div class="mb-3">
+            <label for="profileNewUsername" class="form-label">New username</label>
+            <input id="profileNewUsername" type="text" class="form-control" autocomplete="username"
+                   minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required>
+          </div>
+          <div class="mb-3">
+            <label for="profileUsernameCurrentPassword" class="form-label">Current password</label>
+            <input id="profileUsernameCurrentPassword" type="password" class="form-control"
+                   autocomplete="current-password" required>
+          </div>
+          <button type="submit" id="saveUsernameButton" class="btn btn-primary">Change username</button>
+        </div>
+      </form>
+
+      <form id="profilePasswordForm" class="card team-card mt-3">
+        <div class="card-body">
+          <h2 class="h5">Change password</h2>
+          <p class="small text-body-secondary">Use at least 8 characters, including a letter and a number.</p>
+          <div id="profilePasswordError" class="alert alert-danger d-none" role="alert"></div>
+          <div class="mb-3">
+            <label for="profileCurrentPassword" class="form-label">Current password</label>
+            <input id="profileCurrentPassword" type="password" class="form-control"
+                   autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="profileNewPassword" class="form-label">New password</label>
+            <input id="profileNewPassword" type="password" class="form-control"
+                   autocomplete="new-password" minlength="8" maxlength="72" required>
+          </div>
+          <div class="mb-3">
+            <label for="profileConfirmPassword" class="form-label">Confirm new password</label>
+            <input id="profileConfirmPassword" type="password" class="form-control"
+                   autocomplete="new-password" required>
+          </div>
+          <button type="submit" id="changePasswordButton" class="btn btn-primary">Change password</button>
+        </div>
+      </form>
+
+      <div class="card border-danger mt-4">
+        <div class="card-body">
+          <h2 class="h5 text-danger">Delete account</h2>
+          <p class="text-body-secondary">This permanently deletes your account, teams, team members and comments.</p>
+          <button type="button" id="deleteAccountButton" class="btn btn-outline-danger">Delete my account</button>
+          <p id="adminDeleteNotice" class="text-body-secondary mb-0 d-none">Admin accounts cannot delete themselves.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

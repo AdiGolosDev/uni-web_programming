@@ -8,6 +8,12 @@ use OpenApi\Attributes as OA;
     contact: new OA\Contact(name: 'Adi Golos')
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(
+    securityScheme: 'bearerAuth',
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT'
+)]
 #[OA\Schema(
     schema: 'Error',
     properties: [
@@ -102,11 +108,20 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'username', type: 'string', minLength: 3, maxLength: 50, example: 'ash_ketchum', description: 'Letters, numbers, _ . -'),
         new OA\Property(property: 'email', type: 'string', format: 'email', example: 'ash@example.com'),
-        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25', description: 'Required when creating, optional when updating. 8-72 characters, a letter and a number.'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25', description: 'Required when creating; cannot be updated here. Use PUT /users/{id}/password. 8-72 characters, a letter and a number.'),
+        new OA\Property(property: 'current_password', type: 'string', format: 'password', description: 'Required when a user changes their own username.'),
         new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'trainer', description: 'Only used when creating (default trainer). Ignored on update; use PUT /users/{id}/role.'),
         new OA\Property(property: 'bio', type: 'string', maxLength: 500, nullable: true, example: 'Gotta catch them all'),
         new OA\Property(property: 'favorite_pokemon_id', type: 'integer', nullable: true, example: 25),
         new OA\Property(property: 'currently_playing_game_id', type: 'integer', nullable: true, example: 9)
+    ]
+)]
+#[OA\Schema(
+    schema: 'PasswordChangeInput',
+    required: ['current_password', 'new_password'],
+    properties: [
+        new OA\Property(property: 'current_password', type: 'string', format: 'password'),
+        new OA\Property(property: 'new_password', type: 'string', format: 'password', minLength: 8, maxLength: 72, description: 'At least 8 characters, including a letter and a number.')
     ]
 )]
 #[OA\Schema(
@@ -142,15 +157,69 @@ use OpenApi\Attributes as OA;
     properties: [new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'admin')]
 )]
 #[OA\Schema(
-    schema: 'TeamInput',
-    required: ['user_id', 'game_id', 'name'],
+    schema: 'AuthRegisterInput',
+    required: ['username', 'email', 'password'],
     properties: [
-        new OA\Property(property: 'user_id', type: 'integer', example: 2, description: 'Owner. Ignored on update (the owner never changes).'),
+        new OA\Property(property: 'username', type: 'string', minLength: 3, maxLength: 50, example: 'ash_ketchum'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'ash@example.com'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Pikachu25'),
+        new OA\Property(property: 'role', type: 'string', enum: ['trainer', 'admin'], example: 'admin', description: 'Ignored; registration always creates a trainer')
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthLoginInput',
+    required: ['email', 'password'],
+    properties: [
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'trainer@pokeplanner.test'),
+        new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Trainer123!')
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    required: ['user', 'token'],
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', description: 'JWT bearer token')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamInput',
+    required: ['game_id', 'name'],
+    properties: [
+        new OA\Property(property: 'user_id', type: 'integer', example: 2, description: 'Ignored on create and update; the authenticated user is always the owner.'),
         new OA\Property(property: 'game_id', type: 'integer', example: 9),
         new OA\Property(property: 'name', type: 'string', maxLength: 100, example: 'Hoenn Nuzlocke'),
         new OA\Property(property: 'challenge', type: 'string', maxLength: 100, nullable: true, example: 'Nuzlocke'),
         new OA\Property(property: 'description', type: 'string', maxLength: 1000, nullable: true),
         new OA\Property(property: 'is_public', type: 'boolean', example: true, description: 'Default false (private)')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamCreateMemberInput',
+    required: ['pokemon_id'],
+    properties: [
+        new OA\Property(property: 'pokemon_id', type: 'integer', example: 6),
+        new OA\Property(property: 'slot', type: 'integer', minimum: 1, maximum: 6, example: 1),
+        new OA\Property(property: 'nickname', type: 'string', maxLength: 50, nullable: true, example: 'Zard')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamCreateInput',
+    allOf: [
+        new OA\Schema(ref: '#/components/schemas/TeamInput'),
+        new OA\Schema(
+            required: ['members'],
+            properties: [
+                new OA\Property(
+                    property: 'members',
+                    type: 'array',
+                    minItems: 1,
+                    maxItems: 6,
+                    description: 'All members are validated and created in the same transaction as the team.',
+                    items: new OA\Items(ref: '#/components/schemas/TeamCreateMemberInput')
+                )
+            ]
+        )
     ]
 )]
 #[OA\Schema(
@@ -166,11 +235,41 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
+    schema: 'TeamAnalysisType',
+    properties: [
+        new OA\Property(property: 'type_id', type: 'integer', example: 6),
+        new OA\Property(property: 'type', type: 'string', example: 'Rock'),
+        new OA\Property(property: 'weak_count', type: 'integer', example: 1),
+        new OA\Property(property: 'resist_count', type: 'integer', example: 0),
+        new OA\Property(property: 'immune_count', type: 'integer', example: 0),
+        new OA\Property(property: 'neutral_count', type: 'integer', example: 0),
+        new OA\Property(property: 'strongest_multiplier', type: 'number', nullable: true, example: 4, description: 'Null for an empty team')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamAnalysisWarning',
+    properties: [
+        new OA\Property(property: 'type_id', type: 'integer', example: 6),
+        new OA\Property(property: 'type', type: 'string', example: 'Rock'),
+        new OA\Property(property: 'reason', type: 'string', enum: ['weak_to_multiple_members', 'no_members_resist']),
+        new OA\Property(property: 'message', type: 'string', example: 'Rock is super effective against 2 team members.')
+    ]
+)]
+#[OA\Schema(
+    schema: 'TeamAnalysis',
+    properties: [
+        new OA\Property(property: 'team_id', type: 'integer', example: 1),
+        new OA\Property(property: 'member_count', type: 'integer', example: 1),
+        new OA\Property(property: 'types', type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamAnalysisType')),
+        new OA\Property(property: 'warnings', type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamAnalysisWarning'))
+    ]
+)]
+#[OA\Schema(
     schema: 'TeamMemberInput',
     required: ['pokemon_id', 'team_id'],
     properties: [
         new OA\Property(property: 'pokemon_id', type: 'integer', example: 6),
-        new OA\Property(property: 'team_id', type: 'integer', example: 1, description: 'Ignored on update (a member never moves to another team)'),
+        new OA\Property(property: 'team_id', type: 'integer', example: 1, description: 'The existing team; members cannot be moved to another team.'),
         new OA\Property(property: 'slot', type: 'integer', minimum: 1, maximum: 6, example: 1, description: 'Optional when creating (first free slot is used); required when updating'),
         new OA\Property(property: 'nickname', type: 'string', maxLength: 50, nullable: true, example: 'Zard')
     ]
@@ -214,10 +313,10 @@ use OpenApi\Attributes as OA;
 )]
 #[OA\Schema(
     schema: 'CommentInput',
-    required: ['team_id', 'user_id', 'body'],
+    required: ['team_id', 'body'],
     properties: [
         new OA\Property(property: 'team_id', type: 'integer', example: 1, description: 'Must be a public team; ignored on update'),
-        new OA\Property(property: 'user_id', type: 'integer', example: 3, description: 'Author; ignored on update'),
+        new OA\Property(property: 'user_id', type: 'integer', example: 3, description: 'Ignored on create and update; the authenticated user is always the author.'),
         new OA\Property(property: 'body', type: 'string', maxLength: 1000, example: 'Great team!')
     ]
 )]

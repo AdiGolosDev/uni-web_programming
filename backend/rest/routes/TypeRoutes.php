@@ -19,14 +19,14 @@ Flight::route('GET /types/@id:[0-9]+/defenses', function ($id) {
 Flight::route('POST /types', function () {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::type_service()->add($data), 201);
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware(['admin']));
 
 Flight::route('PUT /types/@id:[0-9]+', function ($id) {
     $data = Flight::request()->data->getData();
     Flight::json(Flight::type_service()->update($data, $id));
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware(['admin']));
 
 Flight::route('DELETE /types/@id:[0-9]+', function ($id) {
     Flight::type_service()->delete($id);
     Flight::json(['message' => 'Type deleted.']);
-});
+})->addMiddleware(new AuthMiddleware())->addMiddleware(new RoleMiddleware(['admin']));

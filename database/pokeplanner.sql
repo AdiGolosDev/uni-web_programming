@@ -69,6 +69,10 @@ CREATE TABLE users (
     CONSTRAINT fk_users_current_game     FOREIGN KEY (currently_playing_game_id) REFERENCES games(id)   ON DELETE SET NULL
 );
 
+INSERT INTO users (id, username, email, password_hash, role) VALUES
+(1, 'admin', 'admin@pokeplanner.test', '$2y$12$NxBtxahLTvF5ieWQ0kr0XOgcTqle6WBK8UhHVrY9PCeGEJhCuIA82', 'admin'),
+(2, 'trainer', 'trainer@pokeplanner.test', '$2y$12$sR68cug/kBJefQy5AX5NBeBnljcluIVqvdG6C83OeKdNgZiSdVm7q', 'trainer');
+
 CREATE TABLE teams (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT          NOT NULL,

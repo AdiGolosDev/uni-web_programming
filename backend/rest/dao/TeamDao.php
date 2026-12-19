@@ -6,6 +6,13 @@ class TeamDao extends BaseDao {
         parent::__construct('teams', ['user_id', 'game_id', 'name', 'challenge', 'description', 'is_public']);
     }
 
+    public function get_by_id_for_update($id) {
+        return $this->query_unique(
+            "SELECT * FROM teams WHERE id = :id FOR UPDATE",
+            ['id' => $id]
+        );
+    }
+
     public function get_by_user($user_id) {
         return $this->query(
             "SELECT t.*, g.name AS game_name

@@ -79,3 +79,27 @@
 
 1. **It invented its own architecture before seeing my teacher's code.** Claude wrote an `ApiException` class and a BaseService with different method names and a validate() that returned data when I only asked it how it would plan this milestone of the project. After I informed it about the professor's project architecture and style, it seemed to become more inline with the project and was more helpful in explaining concepts and programming styles.
 2. **It used DAO methods that did not exist.** The first TeamService and TeamMemberService drafts called methods such as `count_newer_than`, `get_by_team_and_slot` and `get_by_team_with_pokemon`, which my DAOs did not have, and used method names like `create` that did not match my BaseDao (`add`). I noticed this when I compared the drafts with my DAO files.
+
+## Milestone 4 – Authentication, authorization, middleware, logging, connected frontend
+
+**Tools used:** GitHub Copilot (Agent mode in VS Code) wrote most of the repetitive code, one phase at a time. Claude (chat) was used as a teaching assistant on the course materials and as a general lookup tool.
+
+**Most important prompts (summaries, not verbatim)**
+
+- Phase prompts to Copilot: "Follow these instructions in detail for this phase: {detailed instructions for what it should implement next}, test with real requests, show pass/fail, clean up test data, say what you could not test, don't claim it works unless you ran it, don't commit."
+- The audit prompt (read-only): list every route and compare with the access table, search the frontend for static data and leftover `$.ajax`, test a fresh database import.
+
+**What I decided myself (not the AI)**
+
+- Admins are moderators: full CRUD on users, roles and catalog, but they read and delete user content instead of editing it.
+- A team always has 1 to 6 members, enforced in the backend services (one DB transaction on create).
+- An admin cannot delete themselves or change their own role, so they can't lock themselves out of the admin panel.
+- The admin PokéAPI import previews by Pokédex number and saves only after I click Create. Copilot offered three options and I chose this one.
+- Run the project with `php -S localhost:8000 server.php`. Apache in XAMPP did not work and I deferred fixing it to Milestone 5.
+- Skipped 2FA, Google SSO and rate limiting for now (not required).
+
+**Cases where the AI was wrong**
+
+1. **Login worked for Copilot but returned 500 for me.** Copilot reported login returned 200 in its tests. In Swagger I got a 500. `Config::JWT_SECRET()` read an environment variable that only existed in Copilot's own terminal. I found it by trying login myself and reading the terminal output. Fix: the secret is now set directly in `config.php`, which is not committed.
+2. **"Create team" had no way to choose Pokémon, but was reported as verified.** I found it by registering and creating a team myself. This also made me decide that the "at least 1 Pokémon" rule must be enforced in the backend, not only in the form.
+3. **Creating a team as admin failed.** Copilot only tested team creation as a trainer. As admin I got "Field 'user_id' is required.", and the admin saw every team under "Your teams". I found both by using the app as admin. Fix: the owner always comes from the token, and "Your teams" uses the per-user endpoint.

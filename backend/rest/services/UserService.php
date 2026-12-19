@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../utils/Roles.php';
 require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/PokemonDao.php';
 require_once __DIR__ . '/../dao/GameDao.php';
+require_once __DIR__ . '/../../utils/Logger.php';
 
 class UserService extends BaseService {
     protected $entity_name = 'User';
@@ -20,11 +21,13 @@ class UserService extends BaseService {
         return array_map(fn($user) => $this->without_hash($user), $this->dao->get_all());
     }
 
-    public function get_by_id($id) {
+    public function get_by_id($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
         return $this->without_hash(parent::get_by_id($id));
     }
 
-    public function get_profile($id) {
+    public function get_profile($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
         Validator::integer($id, 'id', 1);
         $profile = $this->dao->get_profile($id);
         if (!$profile) {
@@ -49,39 +52,107 @@ class UserService extends BaseService {
         return $this->add($entity);
     }
 
-    public function update($entity, $id) {
-        $current = $this->get_by_id($id);
-        $entity = $this->prepare($entity);
-        $entity['role'] = $current['role'];
-
-        if (isset($entity['password']) && trim((string) $entity['password']) !== '') {
-            if (is_string($entity['password'])) {
-                $entity['password_hash'] = password_hash($entity['password'], PASSWORD_DEFAULT);
-            }
-        } else {
-            unset($entity['password']);
+    public function update($entity, $id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
+        $current_record = parent::get_by_id($id);
+        if (!$current_record) {
+            throw new NotFoundException('User not found.');
+        }
+        if (array_key_exists('password', $entity)) {
+            throw new ValidationException('Use the password endpoint to change a password.');
         }
 
-        parent::update($entity, $id);
-        return $this->get_by_id($id);
+        $entity = $this->prepare($entity);
+        $current = $this->without_hash($current_record);
+        if (isset($entity['username']) && $entity['username'] !== $current['username']
+            && (int) $current_user['id'] === (int) $id) {
+            $this->verify_current_password(
+                $current_record,
+                $entity['current_password'] ?? null,
+                $id,
+                'username_change'
+            );
+        }
+        unset($entity['current_password']);
+        $entity['role'] = $current['role'];
+        if ($current_user['role'] !== Roles::ADMIN) {
+            $entity['email'] = $current['email'];
+        }
+
+        $this->validate($entity, $id);
+        $this->dao->update($entity, $id);
+        return $this->without_hash(parent::get_by_id($id));
     }
 
-    public function change_role($id, $role) {
-        $user = $this->get_by_id($id);
+    public function change_password($id, $entity, $current_user = null) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        if ((int) $current_user['id'] !== (int) $id) {
+            throw new ForbiddenException('You can only change your own password.');
+        }
+
+        $user = $this->dao->get_by_id($id);
+        if (!$user) {
+            throw new NotFoundException('User not found.');
+        }
+        Validator::required($entity, ['current_password', 'new_password']);
+        $this->verify_current_password($user, $entity['current_password'], $id, 'password_change');
+        Validator::password($entity['new_password'], 'new_password');
+        if (strlen($entity['new_password']) > 72) {
+            throw new ValidationException("Field 'new_password' must be at most 72 characters long.");
+        }
+
+        $password_hash = password_hash($entity['new_password'], PASSWORD_DEFAULT);
+        if ($password_hash === false) {
+            throw new RuntimeException('The new password could not be hashed.');
+        }
+        $this->dao->update(['password_hash' => $password_hash], $id);
+        return $this->without_hash($this->dao->get_by_id($id));
+    }
+
+    public function change_role($id, $role, $current_user = null) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        if ((int) $current_user['id'] === (int) $id) {
+            throw new ForbiddenException('Admins cannot change their own role.');
+        }
+        $user = $this->get_by_id($id, $current_user);
         Validator::one_of($role, 'role', Roles::all());
         if ($user['role'] === Roles::ADMIN && $role !== Roles::ADMIN) {
             $this->assert_not_last_admin();
         }
         $this->dao->update(['role' => $role], $id);
-        return $this->get_by_id($id);
+        return $this->get_by_id($id, $current_user);
     }
 
-    public function delete($id) {
-        $user = $this->get_by_id($id);
+    public function delete($id, $current_user = null) {
+        $this->assert_self_or_admin($id, $current_user);
+        $user = $this->without_hash(parent::get_by_id($id));
+        if ($current_user['role'] === Roles::ADMIN && (int) $current_user['id'] === (int) $id) {
+            throw new ForbiddenException('Admins cannot delete their own account.');
+        }
         if ($user['role'] === Roles::ADMIN) {
             $this->assert_not_last_admin();
         }
         $this->dao->delete($id);
+    }
+
+    private function assert_self_or_admin($id, $current_user) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        if ($current_user['role'] !== Roles::ADMIN && (int) $current_user['id'] !== (int) $id) {
+            throw new ForbiddenException('You do not have permission to access this user.');
+        }
+    }
+
+    private function verify_current_password($user, $password, $id, $action) {
+        if (!is_string($password) || !password_verify($password, (string) $user['password_hash'])) {
+            Logger::error('Failed current-password verification user_id=' . (int) $id . ' action=' . $action);
+            throw new ValidationException('Current password is incorrect.');
+        }
     }
 
     protected function validate($entity, $id = null) {

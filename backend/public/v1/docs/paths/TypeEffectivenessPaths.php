@@ -5,6 +5,7 @@ class TypeEffectivenessPaths
 {
     #[OA\Get(
         path: '/type-effectiveness',
+        security: [],
         tags: ['type chart'],
         summary: 'The whole type chart',
         responses: [
@@ -15,6 +16,7 @@ class TypeEffectivenessPaths
 
     #[OA\Get(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [],
         tags: ['type chart'],
         summary: 'One cell of the type chart',
         parameters: [
@@ -30,18 +32,21 @@ class TypeEffectivenessPaths
 
     #[OA\Post(
         path: '/type-effectiveness',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Add a matchup',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/TypeMatchupInput')),
         responses: [
             new OA\Response(response: 201, description: 'Created matchup', content: new OA\JsonContent(ref: '#/components/schemas/TypeMatchup')),
-            new OA\Response(response: 400, description: 'Invalid data, unknown type or pair already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
+            new OA\Response(response: 400, description: 'Invalid data or unknown type', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 409, description: 'Attacker/defender pair already exists', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]
     public function postTypeEffectiveness() {}
 
     #[OA\Put(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Change the multiplier of a matchup',
         parameters: [
@@ -65,6 +70,7 @@ class TypeEffectivenessPaths
 
     #[OA\Delete(
         path: '/type-effectiveness/{attacker}/{defender}',
+        security: [['bearerAuth' => []]],
         tags: ['type chart'],
         summary: 'Delete a matchup',
         parameters: [
