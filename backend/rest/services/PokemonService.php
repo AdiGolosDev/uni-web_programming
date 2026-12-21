@@ -27,6 +27,26 @@ class PokemonService extends BaseService {
         ], $extras);
     }
 
+    public function preview_import($dex_number) {
+        Validator::integer($dex_number, 'dex_number', 1, 9999);
+        $preview = $this->pokeapi->preview_pokemon((int) $dex_number);
+        $type_ids = [];
+        $types_by_name = [];
+        foreach ($this->type_dao->get_all() as $type) {
+            $types_by_name[strtolower($type['name'])] = (int) $type['id'];
+        }
+        foreach ($preview['type_names'] as $type_name) {
+            if (!isset($types_by_name[$type_name])) {
+                throw new ConflictException('The PokéAPI type "' . $type_name . '" is not in the local type catalog.');
+            }
+            $type_ids[] = $types_by_name[$type_name];
+        }
+        unset($preview['type_names']);
+        $preview['type1_id'] = $type_ids[0];
+        $preview['type2_id'] = $type_ids[1] ?? null;
+        return $preview;
+    }
+
     public function get_all() {
         return $this->dao->get_all_with_types();
     }
@@ -70,7 +90,7 @@ class PokemonService extends BaseService {
             $this->dao->delete($id);
         } catch (PDOException $e) {
             if (($e->errorInfo[1] ?? null) == 1451) {
-                throw new ValidationException('This Pokémon is used in existing teams and cannot be deleted.');
+                throw new ConflictException('This Pokémon is used in existing teams and cannot be deleted.');
             }
             throw $e;
         }

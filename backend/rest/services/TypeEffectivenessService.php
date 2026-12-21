@@ -45,7 +45,14 @@ class TypeEffectivenessService extends BaseService {
     public function add($entity) {
         $this->validate($entity);
         $entity['multiplier'] = (float) $entity['multiplier'];
-        $this->dao->add($entity);
+        try {
+            $this->dao->add($entity);
+        } catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? null) == 1062) {
+                throw new ConflictException('This attacker/defender type pair already exists. Change its multiplier with PUT instead.');
+            }
+            throw $e;
+        }
         return $this->dao->get_pair($entity['attacker_type_id'], $entity['defender_type_id']);
     }
 
@@ -76,7 +83,7 @@ class TypeEffectivenessService extends BaseService {
         }
 
         if ($this->dao->get_pair($entity['attacker_type_id'], $entity['defender_type_id'])) {
-            throw new ValidationException('This type matchup already exists. Change its multiplier with PUT instead.');
+            throw new ConflictException('This attacker/defender type pair already exists. Change its multiplier with PUT instead.');
         }
     }
 

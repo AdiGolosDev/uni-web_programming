@@ -28,7 +28,7 @@ class GameService extends BaseService {
             $this->dao->delete($id);
         } catch (PDOException $e) {
             if (($e->errorInfo[1] ?? null) == 1451) {
-                throw new ValidationException('This game is used by existing teams and cannot be deleted.');
+                throw new ConflictException('This game is used by existing teams and cannot be deleted.');
             }
             throw $e;
         }

@@ -15,6 +15,12 @@ require_once __DIR__ . '/rest/services/UserService.php';
 require_once __DIR__ . '/rest/services/TeamService.php';
 require_once __DIR__ . '/rest/services/TeamMemberService.php';
 require_once __DIR__ . '/rest/services/CommentService.php';
+require_once __DIR__ . '/rest/services/AuthService.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/OptionalAuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
 
 Flight::register('game_service', 'GameService');
 Flight::register('pokemon_service', 'PokemonService');
@@ -24,31 +30,18 @@ Flight::register('team_service', 'TeamService');
 Flight::register('type_effectiveness_service', 'TypeEffectivenessService');
 Flight::register('type_service', 'TypeService');
 Flight::register('user_service', 'UserService');
+Flight::register('auth_service', 'AuthService');
 
-Flight::map('error', function (Throwable $e) {
-    if ($e instanceof HttpException) {
-        $status = $e->get_status();
-        $message = $e->getMessage();
-    } else {
-        $status = 500;
-        $message = 'Something went wrong on the server. Please try again later.';
-        error_log($e);
-    }
-    Flight::response()
-        ->clearBody()
-        ->status($status)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => $message]))
-        ->send();
+Flight::map('error', [ErrorMiddleware::class, 'handle']);
+Flight::map('notFound', [ErrorMiddleware::class, 'not_found']);
+Flight::before('start', function () {
+    RequestLogMiddleware::before();
+    register_shutdown_function(function () {
+        RequestLogMiddleware::after();
+    });
 });
-
-Flight::map('notFound', function () {
-    Flight::response()
-        ->clearBody()
-        ->status(404)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['error' => 'Endpoint not found.']))
-        ->send();
+Flight::after('start', function () {
+    RequestLogMiddleware::after();
 });
 
 Flight::route('GET /', function () {
@@ -63,5 +56,6 @@ require_once __DIR__ . '/rest/routes/TeamRoutes.php';
 require_once __DIR__ . '/rest/routes/TypeEffectivenessRoutes.php';
 require_once __DIR__ . '/rest/routes/TypeRoutes.php';
 require_once __DIR__ . '/rest/routes/UserRoutes.php';
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';
 
 Flight::start();

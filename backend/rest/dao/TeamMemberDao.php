@@ -25,6 +25,20 @@ class TeamMemberDao extends BaseDao {
         return (int) $this->query_unique("SELECT COUNT(*) AS total FROM team_members WHERE team_id = :team_id", ['team_id' => $team_id])['total'];
     }
 
+    public function get_by_id_for_update($id) {
+        return $this->query_unique(
+            "SELECT * FROM team_members WHERE id = :id FOR UPDATE",
+            ['id' => $id]
+        );
+    }
+
+    public function lock_by_team($team_id) {
+        return $this->query(
+            "SELECT id FROM team_members WHERE team_id = :team_id FOR UPDATE",
+            ['team_id' => $team_id]
+        );
+    }
+
     public function next_free_slot($team_id) {
         $used = array_column($this->query("SELECT slot FROM team_members WHERE team_id = :team_id", ['team_id' => $team_id]), 'slot');
         for ($slot = 1; $slot <= 6; $slot++) {

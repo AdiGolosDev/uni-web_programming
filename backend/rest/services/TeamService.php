@@ -5,6 +5,9 @@ require_once __DIR__ . '/../dao/UserDao.php';
 require_once __DIR__ . '/../dao/GameDao.php';
 require_once __DIR__ . '/../dao/TeamMemberDao.php';
 require_once __DIR__ . '/../dao/PokemonDao.php';
+require_once __DIR__ . '/../dao/TypeDao.php';
+require_once __DIR__ . '/../dao/TypeEffectivenessDao.php';
+require_once __DIR__ . '/../../utils/Roles.php';
 
 class TeamService extends BaseService {
     protected $entity_name = 'Team';
@@ -12,6 +15,8 @@ class TeamService extends BaseService {
     private $game_dao;
     private $member_dao;
     private $pokemon_dao;
+    private $type_dao;
+    private $effectiveness_dao;
 
     public function __construct() {
         parent::__construct(new TeamDao());
@@ -19,14 +24,94 @@ class TeamService extends BaseService {
         $this->game_dao = new GameDao();
         $this->member_dao = new TeamMemberDao();
         $this->pokemon_dao = new PokemonDao();
+        $this->type_dao = new TypeDao();
+        $this->effectiveness_dao = new TypeEffectivenessDao();
     }
 
-    public function get_by_id($id) {
+    public function get_by_id($id, $current_user = null) {
         $team = $this->dao->get_details($id);
         if (!$team) {
             throw new NotFoundException("{$this->entity_name} not found.");     // %%% the 404 pattern
         }
+        $this->assert_team_readable($team, $current_user);
         return $team;
+    }
+
+    public function get_analysis($id, $current_user = null) {
+        $team = $this->get_by_id($id, $current_user);
+        $members = $this->member_dao->get_by_team($id);
+        $matchups = [];
+        foreach ($this->effectiveness_dao->get_all() as $row) {
+            $matchups[(int) $row['attacker_type_id']][(int) $row['defender_type_id']] = (float) $row['multiplier'];
+        }
+
+        $type_results = [];
+        $warnings = [];
+        foreach ($this->type_dao->get_all() as $attacking_type) {
+            $type_id = (int) $attacking_type['id'];
+            $counts = ['weak_count' => 0, 'resist_count' => 0, 'immune_count' => 0, 'neutral_count' => 0];
+            $strongest_multiplier = null;
+
+            foreach ($members as $member) {
+                if (!array_key_exists($type_id, $matchups)
+                    || !array_key_exists((int) $member['type1_id'], $matchups[$type_id])) {
+                    throw new RuntimeException('Type effectiveness data is incomplete.');
+                }
+
+                $multiplier = $matchups[$type_id][(int) $member['type1_id']];
+                if ($member['type2_id'] !== null) {
+                    if (!array_key_exists((int) $member['type2_id'], $matchups[$type_id])) {
+                        throw new RuntimeException('Type effectiveness data is incomplete.');
+                    }
+                    $multiplier *= $matchups[$type_id][(int) $member['type2_id']];
+                }
+
+                $strongest_multiplier = $strongest_multiplier === null
+                    ? $multiplier
+                    : max($strongest_multiplier, $multiplier);
+
+                if ($multiplier > 1) {
+                    $counts['weak_count']++;
+                } elseif ($multiplier == 0) {
+                    $counts['immune_count']++;
+                } elseif ($multiplier < 1) {
+                    $counts['resist_count']++;
+                } else {
+                    $counts['neutral_count']++;
+                }
+            }
+
+            $type_results[] = [
+                'type_id' => $type_id,
+                'type' => $attacking_type['name'],
+                ...$counts,
+                'strongest_multiplier' => $strongest_multiplier
+            ];
+
+            if ($members !== [] && $counts['weak_count'] >= 2) {
+                $warnings[] = [
+                    'type_id' => $type_id,
+                    'type' => $attacking_type['name'],
+                    'reason' => 'weak_to_multiple_members',
+                    'message' => $attacking_type['name'] . ' is super effective against ' . $counts['weak_count'] . ' team members.'
+                ];
+            }
+            if ($members !== [] && $counts['resist_count'] === 0) {
+                $warnings[] = [
+                    'type_id' => $type_id,
+                    'type' => $attacking_type['name'],
+                    'reason' => 'no_members_resist',
+                    'message' => 'No team members resist ' . $attacking_type['name'] . '.'
+                ];
+            }
+        }
+
+        return [
+            'team_id' => (int) $team['id'],
+            'member_count' => count($members),
+            'types' => $type_results,
+            'warnings' => $warnings
+        ];
     }
 
     public function get_public($limit = 20, $offset = 0) {
@@ -35,7 +120,8 @@ class TeamService extends BaseService {
         return $this->dao->get_public((int) $limit, (int) $offset);
     }
 
-    public function get_by_user($user_id) {
+    public function get_by_user($user_id, $current_user = null) {
+        $this->assert_user_access($user_id, $current_user);
         Validator::integer($user_id, 'user_id', 1);
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException('User not found.');
@@ -43,16 +129,97 @@ class TeamService extends BaseService {
         return $this->dao->get_by_user($user_id);
     }
 
-    public function add($entity) {
-        $created = parent::add($this->empty_to_null($entity, ['challenge', 'description']));
-        return $this->dao->get_details($created['id']);
+    public function add($entity, $current_user = null) {
+        $current_user = $this->require_user($current_user);
+        $members = $entity['members'] ?? null;
+        if (!is_array($members) || count($members) < 1 || count($members) > 6) {
+            throw new ValidationException('A team must contain between 1 and 6 Pokémon.');
+        }
+        $members = array_values($members);
+        unset($entity['members']);
+
+        $entity['user_id'] = $current_user['id'];
+
+        $this->dao->begin_transaction();
+        try {
+            $created = parent::add($this->empty_to_null($entity, ['challenge', 'description']));
+            $member_service = new TeamMemberService();
+            foreach ($members as $index => $member) {
+                if (!is_array($member)) {
+                    throw new ValidationException('Each team member must be an object.');
+                }
+                $member['team_id'] = $created['id'];
+                if (!isset($member['slot'])) {
+                    $member['slot'] = $index + 1;
+                }
+                $member_service->add($member, $current_user);
+            }
+            $this->dao->commit();
+            return $this->dao->get_details($created['id']);
+        } catch (Throwable $e) {
+            $this->dao->rollback();
+            throw $e;
+        }
     }
 
-    public function update($entity, $id) {
-        $current = $this->get_by_id($id);
+    public function update($entity, $id, $current_user = null) {
+        $current = $this->dao->get_by_id($id);
+        if (!$current) {
+            throw new NotFoundException("{$this->entity_name} not found.");
+        }
+        $this->assert_team_writable($current, $current_user);
         $entity['user_id'] = $current['user_id'];
-        parent::update($this->empty_to_null($entity, ['challenge', 'description']), $id);
+        $entity = $this->empty_to_null($entity, ['challenge', 'description']);
+        $this->validate($entity, $id);
+        $this->dao->update($entity, $id);
         return $this->dao->get_details($id);
+    }
+
+    public function delete($id, $current_user = null) {
+        $team = $this->dao->get_by_id($id);
+        if (!$team) {
+            throw new NotFoundException("{$this->entity_name} not found.");
+        }
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to delete this team.');
+        }
+        $this->dao->delete($id);
+    }
+
+    public function assert_team_readable($team, $current_user = null) {
+        if ((bool) $team['is_public']) {
+            return;
+        }
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to access this team.');
+        }
+    }
+
+    public function assert_team_writable($team, $current_user = null) {
+        $current_user = $this->require_user($current_user);
+        if ((int) $team['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to modify this team.');
+        }
+    }
+
+    public function assert_user_access_for_service($user_id, $current_user) {
+        $this->assert_user_access($user_id, $current_user);
+    }
+
+    private function assert_user_access($user_id, $current_user) {
+        $current_user = $this->require_user($current_user);
+        if ($current_user['role'] !== Roles::ADMIN && (int) $user_id !== (int) $current_user['id']) {
+            throw new ForbiddenException('You do not have permission to access this user\'s data.');
+        }
+    }
+
+    private function require_user($current_user) {
+        if (!$current_user) {
+            throw new UnauthorizedException('Missing authentication token.');
+        }
+        return $current_user;
     }
 
     protected function validate($entity, $id = null) {
