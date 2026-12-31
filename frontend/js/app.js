@@ -63,7 +63,17 @@ $(document).ready(function () {
     return true;
   }
 
+  // spapp only hides the old view. An open modal would leave its dark backdrop on the page and block every click.
+  function closeModal(element) {
+    const modal = bootstrap.Modal.getInstance(element);
+    if (modal) modal.hide();
+  }
+
   function onViewChange() {
+    $("main#spapp .modal").each(function () {
+      closeModal(this);
+    });
+
     const view = location.hash.slice(1) || "home";
     if (!guardView(view)) return;
 
@@ -87,6 +97,10 @@ $(document).ready(function () {
     app.run();
   }
 
+  // Bootstrap ignores hide() while a modal is still opening, so one whose view was left meanwhile is closed here.
+  $(document).on("shown.bs.modal", function (event) {
+    if (!$(event.target).is(":visible")) closeModal(event.target);
+  });
   $(document).on("auth:changed", renderNavbar);
   $(document).on("click.appMessage", 'a[href^="#"]', function () {
     if (this.hash && this.hash !== window.location.hash) {
