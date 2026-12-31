@@ -1,0 +1,27 @@
+[Unit]
+Description=PokePlanner database (MySQL)
+
+[Container]
+Image=docker.io/library/mysql:8.4
+ContainerName=pokeplanner-db
+Network=pokeplanner.network
+Volume=pokeplanner-db:/var/lib/mysql
+# Imported by MySQL only when the volume is still empty, so a restart never resets the data
+Volume=%h/pokeplanner/src/database/pokeplanner.sql:/docker-entrypoint-initdb.d/pokeplanner.sql:ro,Z
+Environment=TZ=Europe/Sarajevo MYSQL_DATABASE=pokeplanner MYSQL_USER=pokeplanner
+Secret=pokeplanner-db-password,type=env,target=MYSQL_PASSWORD
+Secret=pokeplanner-db-root-password,type=env,target=MYSQL_ROOT_PASSWORD
+# More connections than Apache has workers (150)
+Exec=--max-connections=200 --innodb-buffer-pool-size=512M
+# TCP on purpose: during the first import MySQL only listens on its socket and is not ready yet
+HealthCmd=mysqladmin ping -h 127.0.0.1 --silent
+HealthInterval=5s
+HealthRetries=60
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target
