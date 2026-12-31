@@ -1,0 +1,23 @@
+# Connects OUT to Cloudflare, so no port has to be opened on the server or the router.
+# The public hostname is set in the Cloudflare dashboard and must point to http://pokeplanner-app:80
+#
+# Save the token once, on the server (paste it, press Enter; it is not shown):
+#   read -rs T && printf %s "$T" | podman secret create pokeplanner-tunnel-token - ; unset T
+[Unit]
+Description=PokePlanner Cloudflare tunnel
+Wants=pokeplanner-app.service
+After=pokeplanner-app.service
+
+[Container]
+Image=docker.io/cloudflare/cloudflared:2026.12.2
+ContainerName=pokeplanner-tunnel
+Network=pokeplanner.network
+Secret=pokeplanner-tunnel-token,type=env,target=TUNNEL_TOKEN
+Exec=tunnel --no-autoupdate run
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

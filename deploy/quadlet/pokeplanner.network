@@ -1,0 +1,5 @@
+[Unit]
+Description=Private network of the PokePlanner containers
+
+[Network]
+NetworkName=pokeplanner

@@ -1,0 +1,21 @@
+[Unit]
+Description=PokePlanner app (Apache + PHP)
+Requires=pokeplanner-db.service
+After=pokeplanner-db.service
+
+# There is no PublishPort: only containers on the pokeplanner network can reach the app
+[Container]
+Image=localhost/pokeplanner-app:latest
+ContainerName=pokeplanner-app
+Network=pokeplanner.network
+Volume=pokeplanner-logs:/var/www/html/backend/logs
+Volume=pokeplanner-cache:/var/www/cache
+Environment=TZ=Europe/Sarajevo DB_HOST=pokeplanner-db DB_NAME=pokeplanner DB_USER=pokeplanner
+Secret=pokeplanner-db-password,type=env,target=DB_PASSWORD
+Secret=pokeplanner-jwt-secret,type=env,target=JWT_SECRET
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

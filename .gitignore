@@ -1,5 +1,6 @@
 backend/config/config.php
 backend/logs/*
+database/pokemon_details.json.lock
 backend/vendor/
 vendor/
 .DS_Store

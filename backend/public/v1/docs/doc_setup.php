@@ -235,6 +235,13 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
+    schema: 'TeamWithMembers',
+    allOf: [new OA\Schema(ref: '#/components/schemas/Team')],
+    properties: [
+        new OA\Property(property: 'members', type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamMemberDetail'))
+    ]
+)]
+#[OA\Schema(
     schema: 'TeamAnalysisType',
     properties: [
         new OA\Property(property: 'type_id', type: 'integer', example: 6),

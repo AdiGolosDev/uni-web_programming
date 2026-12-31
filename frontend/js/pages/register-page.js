@@ -2,21 +2,16 @@
   function init() {
     const auth = window.PokePlannerAuth;
     const rest = window.PokePlannerRest;
+    const validation = window.PokePlannerFormValidation;
 
-    $("#register form").off("submit.registerPage").on("submit.registerPage", function (event) {
-      event.preventDefault();
+    validation.attach("#registerForm", validation.RULES.register, function () {
       const form = this;
       const errorBox = $("#registerError").addClass("d-none").text("");
-      const password = $("#regPassword").val();
-      if (password !== $("#regPassword2").val()) {
-        errorBox.text("Passwords do not match.").removeClass("d-none");
-        return;
-      }
 
       auth.register({
         username: $("#regUsername").val(),
         email: $("#regEmail").val(),
-        password: password,
+        password: $("#regPassword").val(),
       }).done(function () {
         form.reset();
         rest.clearMessage();

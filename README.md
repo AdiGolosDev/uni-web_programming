@@ -6,7 +6,9 @@ A Pokémon team builder and weakness analyzer. Build a team of 1–6 Pokémon fo
 
 **Course:** Web Programming
 
-**Status:** Milestone 4 complete; Milestone 5 (deployment) next
+**Live application:** https://pokeplanner.adigolos.dev
+
+**API documentation (Swagger):** https://pokeplanner.adigolos.dev/backend/public/v1/docs/
 
 ---
 
@@ -63,10 +65,10 @@ The API requires every team to contain 1–6 Pokémon. Team creation validates t
 
 | Role    | Email | Password |
 | ------- | ----- | -------- |
-| Admin   | admin@pokeplanner.test | Admin123! |
+| Admin   | sent privately to the professor | sent privately to the professor |
 | Trainer | trainer@pokeplanner.test | Trainer123! |
 
-## Entities and relationships (Work in Progress)
+## Entities and relationships
 
 **Core CRUD entities (5):** `users`, `pokemon`, `teams`, `games`, `comments`.
 **Supporting tables (3):** `types`, `type_effectiveness`, `team_members`.
@@ -89,7 +91,7 @@ Key relationships:
 - A Pokémon has one or two types and can be in many teams, even twice in the same team.
 - A game is used by many teams. A Pokémon is allowed in a game if its generation is not newer than the game's.
 
-ERD: draft version located in docs/erd.png
+ERD: [docs/erd.md](docs/erd.md) and [docs/erd.png](docs/erd.png)
 
 ## External API
 
@@ -102,7 +104,7 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 ## Tech stack
 
 - **Backend:** PHP, FlightPHP, PDO, MySQL, JWT, OpenAPI (Swagger)
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5 (Bootswatch theme), Highcharts, DataTables
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5 (Bootswatch theme), jQuery Validation, Highcharts, DataTables
 - **Architecture:** single-page application, REST API, routes -> services -> DAOs, with middleware for authentication, authorization, request logging and error handling
 
 ## Running locally
@@ -110,29 +112,49 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 1. Import `database/pokeplanner.sql` into MySQL. **Warning:** this script drops and recreates the `pokeplanner` database. Back up any existing database with that name before importing.
 2. Copy `backend/config/config.example.php` to `backend/config/config.php` and set the database credentials and JWT secret.
 3. If dependencies are not installed yet, run `cd backend && composer install`, then return to the project root.
-4. From the project root, start the PHP built-in server:
+4. The SQL file contains no admin account. To create one locally, run `php backend/bin/create_admin.php` and choose its login details.
+5. From the project root, start the PHP built-in server:
 
    ```sh
    php -S localhost:8000 server.php
    ```
 
-5. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
+6. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
 
 The SPA derives its API base from the `/frontend/` page URL, so frontend requests use the same origin and do not require CORS configuration.
-XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
+
+## Deployment
+
+The live site runs on the author's own Linux server (Rocky Linux) in three rootless Podman containers on a private network:
+
+```
+browser -- HTTPS --> Cloudflare <-- tunnel -- cloudflared --> Apache + PHP (app) --> MySQL 8.4
+```
+
+`cloudflared` connects out to Cloudflare, so no port is open on the server or the router. Cloudflare provides HTTPS.
+
+- `Dockerfile` and `deploy/apache.conf` define the app image. It contains no secrets.
+- `deploy/quadlet/` describes the containers as systemd services, which start again after a reboot.
+- `deploy/deploy.sh` sends the last commit to the server, builds the image there and restarts the app.
+- `deploy/server/` contains the server setup, the nightly database backup and the restore script.
+
+The database passwords and the JWT secret are generated on the server and stored as Podman secrets.
 
 ## Project structure
 
 ```
 server.php          PHP built-in server router for /frontend/ and /backend/
+Dockerfile          production image of the app
+deploy/             Apache config, container services, deploy and backup scripts
 backend/
+  bin/               create_admin.php
   .htaccess
   config/            config.example.php (config.php is not committed)
   rest/
     dao/
     routes/
     services/
-  middleware/        auth, optional auth, role checks, request logging, errors
+  middleware/        auth, optional auth, role checks, security headers, request logging, errors
   public/v1/docs/    OpenAPI/Swagger UI
   utils/
   logs/              info.log and error.log (not committed)
@@ -142,7 +164,7 @@ backend/
   composer.lock
   phinx.php
 frontend/
-  css/               spapp.css
+  css/               spapp.css, style.css
   js/
     app.js           routing, navbar and view guards
     components/      shared UI components

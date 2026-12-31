@@ -103,3 +103,24 @@
 1. **Login worked for Copilot but returned 500 for me.** Copilot reported login returned 200 in its tests. In Swagger I got a 500. `Config::JWT_SECRET()` read an environment variable that only existed in Copilot's own terminal. I found it by trying login myself and reading the terminal output. Fix: the secret is now set directly in `config.php`, which is not committed.
 2. **"Create team" had no way to choose Pokémon, but was reported as verified.** I found it by registering and creating a team myself. This also made me decide that the "at least 1 Pokémon" rule must be enforced in the backend, not only in the form.
 3. **Creating a team as admin failed.** Copilot only tested team creation as a trainer. As admin I got "Field 'user_id' is required.", and the admin saw every team under "Your teams". I found both by using the app as admin. Fix: the owner always comes from the token, and "Your teams" uses the per-user endpoint.
+
+## Milestone 5 – Frontend MVC, validations, deployment
+
+**Tools used:** Claude (as a coding agent in the terminal) wrote most of the code and the deployment files, tested them and explained the steps. It could only commit, push or change my server after asking me for permission and explaining all its actions.
+
+**Most important prompts (summaries, not verbatim)**
+
+- "Read the codebase, the requirements, then make a plan I can follow and learn alongside."
+- "Host the website on my domain through a Cloudflare tunnel from my Linux homelab, with Podman or Docker, without opening any ports."
+- "What do you mean by 'fewer requests'?" → explanation of the N+1 problem on the Teams page.
+
+**What I decided myself (not the AI)**
+
+- Hosting on my own server through a Cloudflare tunnel, instead of a hosting provider, and the address `pokeplanner.adigolos.dev`.
+- The admin login is not in the README or anywhere else in the public repository. I send it to the professor privately.
+
+**Cases where the AI was wrong**
+
+1. **It almost published the admin account.** The planned commit put the new admin's email and password hash into `pokeplanner.sql` and the email into the README, although the repository is public. I said that nobody else may see the account. Fix: the SQL file contains no admin, and `backend/bin/create_admin.php` creates it from the command line.
+2. **The first form validation could swallow a click.** Error messages disappeared only when a field lost focus, so the form shrank while the user was clicking "Register" and the click missed the button. The AI's browser test got stuck on it. Fix: invalid fields are checked again as soon as their value changes.
+3. **Redirects pointed to `http://` instead of `https://`.** The first Apache rule for this had no effect, which showed in the test on the server, and the second attempt failed too. Fix: `ServerName https://...` inside the `<VirtualHost>` block.

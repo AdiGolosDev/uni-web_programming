@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up the PokePlanner database
+
+[Service]
+Type=oneshot
+ExecStart=%h/pokeplanner/src/deploy/server/backup.sh

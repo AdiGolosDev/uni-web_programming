@@ -70,7 +70,6 @@ CREATE TABLE users (
 );
 
 INSERT INTO users (id, username, email, password_hash, role) VALUES
-(1, 'admin', 'admin@pokeplanner.test', '$2y$12$NxBtxahLTvF5ieWQ0kr0XOgcTqle6WBK8UhHVrY9PCeGEJhCuIA82', 'admin'),
 (2, 'trainer', 'trainer@pokeplanner.test', '$2y$12$sR68cug/kBJefQy5AX5NBeBnljcluIVqvdG6C83OeKdNgZiSdVm7q', 'trainer');
 
 CREATE TABLE teams (

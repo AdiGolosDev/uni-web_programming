@@ -307,7 +307,7 @@
     activeKind = kind;
     activeRecord = record || null;
     const isEdit = Boolean(record);
-    $("#adminEntityForm")[0].reset();
+    window.PokePlannerFormValidation.reset("#adminEntityForm");
     $("#adminFormError").addClass("d-none").text("");
     $("#adminPokemonImportMessage").addClass("d-none").text("");
     $("#adminUserFields, #adminGameFields, #adminTypeFields, #adminPokemonFields, #adminEffectivenessFields")
@@ -459,8 +459,7 @@
     });
   }
 
-  function saveForm(event) {
-    event.preventDefault();
+  function saveForm() {
     if (!activeKind) return;
     $("#adminEntitySave").prop("disabled", true);
     const saveMethods = {
@@ -590,7 +589,7 @@
       openEntityForm("effectiveness");
     });
     $("#adminPokemonImport").off("click.adminPage").on("click.adminPage", importPokemon);
-    $("#adminEntityForm").off("submit.adminPage").on("submit.adminPage", saveForm);
+    window.PokePlannerFormValidation.attach("#adminEntityForm", window.PokePlannerFormValidation.RULES.admin, saveForm);
 
     $("#adminTabContent").off(".adminPage")
       .on("click.adminPage", ".admin-row-edit", function () {

@@ -48,22 +48,26 @@ New registrations are always `trainer`.
 ## Technology stack
 
 - **Frontend:** HTML5, CSS3, JavaScript, jQuery 3, Bootstrap 5 (Bootswatch **Darkly** theme),
-  spapp, DataTables, Toastr, Highcharts.
+  spapp, DataTables, Toastr, Highcharts, jQuery Validation.
   No frameworks (React/Vue/Angular are NOT allowed).
 - **Backend:** PHP 8.4.1+, FlightPHP 3, MySQL, JWT for authentication. No other PHP framework.
 - **Database:** MySQL 8.
 - **External API:** PokéAPI (https://pokeapi.co), cURL
-- **Local development:** PHP built-in server (`server.php`) with MySQL. XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
+- **Local development:** PHP built-in server (`server.php`) with MySQL.
+- **Production:** rootless Podman containers (Apache + PHP 8.4, MySQL 8.4, cloudflared) on a Rocky Linux server, published
+  only through a Cloudflare tunnel. Never publish container ports. `server.php` and `backend/.htaccess` must allow and block the same paths.
 - **API Documentation** Swagger-php 6, Swagger UI
 
 ## Folder structure
 
 ```
 server.php           PHP built-in server router for /frontend/ and /backend/
+Dockerfile           production image of the app
+deploy/              apache.conf, quadlet/ (container services), deploy.sh (run on the Mac), server/ (setup, backup, restore)
 frontend/            static SPA – HTML, CSS and JavaScript
   index.html         app shell; each <section> in <main id="spapp"> is one view
   views/             HTML templates loaded by spapp
-  css/spapp.css
+  css/               spapp.css (view switching), style.css (all other site styles)
   js/app.js          routing, navbar and view guards
   js/lib/            jquery.spapp.js
   js/components/     shared UI components
@@ -82,6 +86,7 @@ backend/             FlightPHP REST API
   rest/dao/          PDO data access
   middleware/        auth, optional auth, role checks, request logging and errors
   public/v1/docs/    OpenAPI paths, Swagger UI and setup
+  bin/               command-line scripts (create_admin.php)
   utils/             validation, logging, HTTP and exception helpers
   logs/              info.log / error.log (ignored, not committed)
   vendor/            Composer dependencies (not committed)
@@ -94,11 +99,17 @@ Frontend naming and responsibilities: `js/pages/*-page.js` has an `init()` funct
 Only service files and `rest-client.js` call the backend. `app.js` handles routing, navbar and guards;
 shared UI behavior belongs in `js/components/`.
 
+Form validation: every form with rules uses `PokePlannerFormValidation.attach()` from `js/components/form-validation.js`.
+Simple rules are HTML attributes; the rest are in its `RULES`, keyed by the input's `name`. Client rules mirror
+`Validator.php` and the services, and the backend always repeats them. When a rule changes, change both sides.
+Views contain no inline scripts or `on...` attributes, because the production Content-Security-Policy blocks them.
+
 Middleware and logging:
 
 - `AuthMiddleware` validates the bearer JWT and returns 401 when authentication is missing or invalid.
 - `OptionalAuthMiddleware` allows an absent token on public reads, but validates a token if supplied.
 - `RoleMiddleware` restricts authenticated users by role and returns 403 when the role is not allowed.
+- `SecurityHeadersMiddleware` adds `nosniff`, `X-Frame-Options`, `Referrer-Policy` and `Cache-Control: no-store` to API responses.
 - `RequestLogMiddleware` records method, path, status, user, role and duration in `backend/logs/info.log`.
 - `ErrorMiddleware` returns JSON errors and logs 401, 403 and server errors to `backend/logs/error.log`.
   `Logger` sanitizes control characters; log files are ignored by Git.
@@ -143,3 +154,4 @@ Hiding a menu item or button is only cosmetic. Access is enforced by the backend
 2. Keep the existing code style. Do not introduce new libraries without asking.
 3. Explain every change so that the student can defend it without AI help. Work in small steps.
 4. Never claim something works without it having been tested; say what was and was not checked.
+5. The repository is public. Never commit the admin's email, password or password hash; `create_admin.php` creates that account.

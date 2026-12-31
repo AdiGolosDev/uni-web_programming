@@ -36,7 +36,7 @@
         const button = $('<button type="button" class="btn btn-outline-secondary w-100 h-100 text-start">')
           .attr("data-pokemon-picker-id", pokemon.id)
           .toggleClass("active", String(pokemon.id) === String(selectedId));
-        button.append($('<img class="sprite-sm me-1" width="32" height="32">')
+        button.append($('<img class="sprite-sm me-1" loading="lazy">')
           .attr({ src: spriteUrl(pokemon), alt: "" }));
         button.append($("<span>").addClass("small")
           .text("#" + String(pokemon.dex_number).padStart(3, "0") + " " + pokemon.name));

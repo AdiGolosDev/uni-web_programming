@@ -20,6 +20,7 @@ require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/OptionalAuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
 require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/SecurityHeadersMiddleware.php';
 require_once __DIR__ . '/middleware/ErrorMiddleware.php';
 
 Flight::register('game_service', 'GameService');
@@ -36,6 +37,7 @@ Flight::map('error', [ErrorMiddleware::class, 'handle']);
 Flight::map('notFound', [ErrorMiddleware::class, 'not_found']);
 Flight::before('start', function () {
     RequestLogMiddleware::before();
+    SecurityHeadersMiddleware::before();
     register_shutdown_function(function () {
         RequestLogMiddleware::after();
     });

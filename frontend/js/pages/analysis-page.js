@@ -118,6 +118,7 @@
       const select = $(selector).empty();
       slots.forEach((slot) => select.append($("<option>").val(slot).text("Slot " + slot)));
     });
+    $("#swapSlotB").prop("selectedIndex", 1);
     $("#analysisMemberCount").text(currentMembers.length + " / 6");
     $("#analysisMemberRuleMessage")
       .text("A team must contain at least one Pokémon. Add another before removing this one.")
@@ -153,7 +154,7 @@
         xAxis: { categories: analysis.types.map((result) => result.type), title: { text: null } },
         yAxis: { min: 0, title: { text: "Team members" }, allowDecimals: false },
         tooltip: { shared: true },
-        credits: { enabled: false },
+        plotOptions: { series: { stacking: "normal" } },
         series: [
           { name: "Weak", data: analysis.types.map((result) => result.weak_count), color: "#e74c3c" },
           { name: "Resist", data: analysis.types.map((result) => result.resist_count), color: "#3498db" },
@@ -337,8 +338,8 @@
       });
     });
 
-    $("#swapMembersForm").off("submit.analysisPage").on("submit.analysisPage", function (event) {
-      event.preventDefault();
+    const validation = window.PokePlannerFormValidation;
+    validation.attach("#swapMembersForm", validation.RULES.swapMembers, function () {
       window.PokePlannerTeamMemberService.swap(
         currentTeam.id,
         Number($("#swapSlotA").val()),
@@ -346,8 +347,7 @@
       ).then(refresh);
     });
 
-    $("#commentForm").off("submit.analysisPage").on("submit.analysisPage", function (event) {
-      event.preventDefault();
+    validation.attach("#commentForm", {}, function () {
       const body = $("#commentBody").val();
       window.PokePlannerCommentService.create({ team_id: currentTeam.id, body: body })
         .then(function () {
@@ -362,27 +362,24 @@
         const id = item.attr("data-comment-id");
         const comment = item.find(".comment-body").text();
         const form = $("<form>").addClass("comment-edit-form");
-        form.append($("<textarea>").addClass("form-control mb-2").attr({ rows: 3, maxlength: 1000 }).val(comment));
+        form.append($("<textarea>").addClass("form-control mb-2")
+          .attr({ name: "editCommentBody", rows: 3, maxlength: 1000, required: true, "aria-label": "Edit comment" }).val(comment));
         form.append($('<button type="submit" class="btn btn-sm btn-primary me-2">').text("Save"));
         form.append($('<button type="button" class="btn btn-sm btn-secondary" data-comment-action="cancel">').text("Cancel"));
         item.find(".comment-body, [data-comment-action]").addClass("d-none");
         item.find(".flex-grow-1").append(form);
-        form.data("commentId", id);
+        validation.attach(form, {}, function () {
+          window.PokePlannerCommentService.update(id, {
+            body: form.find("textarea").val(),
+          }).then(function () {
+            return window.PokePlannerCommentService.getByTeam(currentTeam.id);
+          }).then(renderComments);
+        });
       })
       .on("click.analysisPage", "[data-comment-action='cancel']", function () {
         const item = $(this).closest("[data-comment-id]");
         item.find(".comment-body, [data-comment-action]").removeClass("d-none");
         item.find(".comment-edit-form").remove();
-      })
-      .on("submit.analysisPage", ".comment-edit-form", function (event) {
-        event.preventDefault();
-        const form = $(this);
-        const item = form.closest("[data-comment-id]");
-        window.PokePlannerCommentService.update(form.data("commentId"), {
-          body: form.find("textarea").val(),
-        }).then(function () {
-          return window.PokePlannerCommentService.getByTeam(currentTeam.id);
-        }).then(renderComments);
       })
       .on("click.analysisPage", "[data-comment-action='delete']", function () {
         const id = $(this).closest("[data-comment-id]").attr("data-comment-id");

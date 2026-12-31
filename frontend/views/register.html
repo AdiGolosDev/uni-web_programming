@@ -6,22 +6,22 @@
         <p class="text-body-secondary">New accounts are always trainer accounts.</p>
         <div id="registerError" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
 
-        <form onsubmit="event.preventDefault();">
+        <form id="registerForm">
           <div class="mb-3">
             <label for="regUsername" class="form-label">Username</label>
-            <input type="text" class="form-control" id="regUsername" autocomplete="username" minlength="3" maxlength="50" required>
+            <input type="text" class="form-control" id="regUsername" name="regUsername" autocomplete="username" minlength="3" maxlength="50" required>
           </div>
           <div class="mb-3">
             <label for="regEmail" class="form-label">Email</label>
-            <input type="email" class="form-control" id="regEmail" autocomplete="email" required>
+            <input type="email" class="form-control" id="regEmail" name="regEmail" autocomplete="email" maxlength="100" required>
           </div>
           <div class="mb-3">
             <label for="regPassword" class="form-label">Password</label>
-            <input type="password" class="form-control" id="regPassword" autocomplete="new-password" minlength="8" required>
+            <input type="password" class="form-control" id="regPassword" name="regPassword" autocomplete="new-password" minlength="8" required>
           </div>
           <div class="mb-3">
             <label for="regPassword2" class="form-label">Confirm password</label>
-            <input type="password" class="form-control" id="regPassword2" autocomplete="new-password" required>
+            <input type="password" class="form-control" id="regPassword2" name="regPassword2" autocomplete="new-password" required>
           </div>
           <br>
           <div class="d-grid">

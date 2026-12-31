@@ -32,6 +32,11 @@
       .append($("<h3>").addClass("h5 mb-1").text(team.name))
       .append($("<p>").addClass("small text-body-secondary mb-2").text(team.game_name || ""));
     if (team.challenge) body.append($("<span>").addClass("badge bg-info mb-2").text(team.challenge));
+    const sprites = $('<div class="d-flex flex-wrap gap-1 mb-2">');
+    team.members.forEach(function (member) {
+      sprites.append($('<img class="sprite-sm">').attr({ src: spriteUrl(member), alt: member.pokemon_name, title: member.pokemon_name }));
+    });
+    body.append(sprites);
     if (team.description) body.append($("<p>").addClass("card-text small").text(team.description));
 
     const open = $('<button type="button" class="btn btn-sm btn-primary">View team</button>')
@@ -52,10 +57,10 @@
     );
 
     Promise.all([
-      window.PokePlannerPokemonService.getAll(),
+      window.PokePlannerPokemonService.getFirst(6),
       window.PokePlannerTeamService.getPublic(3, 0),
     ]).then(function (results) {
-      const pokemon = results[0].slice(0, 6);
+      const pokemon = results[0];
       const teams = results[1];
       pokemonArea.empty();
       if (pokemon.length) {

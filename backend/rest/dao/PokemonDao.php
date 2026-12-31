@@ -13,8 +13,9 @@ class PokemonDao extends BaseDao {
             'hp', 'attack', 'defense', 'sp_atk', 'sp_def', 'speed']);
     }
 
-    public function get_all_with_types() {
-        return $this->query(self::SELECT_WITH_TYPES . " ORDER BY p.dex_number");
+    public function get_all_with_types($limit = null) {
+        $limit_sql = $limit === null ? '' : ' LIMIT ' . (int) $limit;
+        return $this->query(self::SELECT_WITH_TYPES . " ORDER BY p.dex_number" . $limit_sql);
     }
 
     public function get_by_id_with_types($id) {

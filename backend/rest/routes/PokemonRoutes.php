@@ -9,7 +9,7 @@ Flight::route('GET /pokemon', function () {
     } elseif ($query['generation'] !== null && $query['generation'] !== '') {
         Flight::json(Flight::pokemon_service()->get_by_generation($query['generation']));
     } else {
-        Flight::json(Flight::pokemon_service()->get_all());
+        Flight::json(Flight::pokemon_service()->get_all($query['limit']));
     }
 });
 

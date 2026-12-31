@@ -51,7 +51,8 @@
       }).addClass("pokedex-clickable-row");
       row.append($("<td>").text(String(pokemon.dex_number).padStart(3, "0")));
       const nameCell = $("<td>");
-      nameCell.append($('<img class="sprite-sm me-2" alt="">').attr("src", safeSprite(pokemon)));
+      // lazy: only the visible rows load their sprite, not all 1025
+      nameCell.append($('<img class="sprite-sm me-2" alt="" loading="lazy">').attr("src", safeSprite(pokemon)));
       nameCell.append($("<span>").addClass("btn btn-link p-0 text-reset text-decoration-none align-baseline").text(pokemon.name));
       row.append(nameCell);
 
@@ -194,7 +195,6 @@
         xAxis: { categories: stats.map((item) => item[0]), title: { text: null } },
         yAxis: { min: 0, max: 255, title: { text: "Base stat" } },
         legend: { enabled: false },
-        credits: { enabled: false },
         series: [{ name: pokemon.name, data: stats.map((item) => Number(pokemon[item[1]])) }],
       });
     });

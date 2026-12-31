@@ -263,15 +263,27 @@ class PokeApiService {
         $this->cache_update($dex, $details);
     }
 
+    /**
+     * Two requests may save different Pokémon at the same moment. The lock makes them take turns, so neither
+     * overwrites the other's entry. Writing to a temporary file and renaming it means that a request reading
+     * the cache (without a lock) always sees a complete file, never a half-written one.
+     */
     private function cache_update($dex, $updates) {
         $file = Config::POKEAPI_CACHE_FILE();
+        $lock = @fopen("$file.lock", 'c');
+        if ($lock === false || !flock($lock, LOCK_EX)) {
+            Logger::error("PokeAPI cache could not be locked ($file)");
+            return;
+        }
+
         $cache = $this->cache_read();
         $cache[(string) $dex] = array_merge($cache[(string) $dex] ?? [], $updates, ['fetched_at' => date('c')]);
         ksort($cache, SORT_NUMERIC);
 
         $json = json_encode($cache, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($json === false || @file_put_contents($file, $json, LOCK_EX) === false) {
+        if ($json === false || @file_put_contents("$file.tmp", $json) === false || !@rename("$file.tmp", $file)) {
             Logger::error("PokeAPI cache could not be written ($file)");
         }
+        fclose($lock);                                      // also releases the lock
     }
 }
