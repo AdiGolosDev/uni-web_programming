@@ -118,6 +118,7 @@
       const select = $(selector).empty();
       slots.forEach((slot) => select.append($("<option>").val(slot).text("Slot " + slot)));
     });
+    $("#swapSlotB").prop("selectedIndex", 1);
     $("#analysisMemberCount").text(currentMembers.length + " / 6");
     $("#analysisMemberRuleMessage")
       .text("A team must contain at least one Pokémon. Add another before removing this one.")
@@ -153,7 +154,7 @@
         xAxis: { categories: analysis.types.map((result) => result.type), title: { text: null } },
         yAxis: { min: 0, title: { text: "Team members" }, allowDecimals: false },
         tooltip: { shared: true },
-        credits: { enabled: false },
+        plotOptions: { series: { stacking: "normal" } },
         series: [
           { name: "Weak", data: analysis.types.map((result) => result.weak_count), color: "#e74c3c" },
           { name: "Resist", data: analysis.types.map((result) => result.resist_count), color: "#3498db" },

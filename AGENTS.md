@@ -63,7 +63,7 @@ server.php           PHP built-in server router for /frontend/ and /backend/
 frontend/            static SPA – HTML, CSS and JavaScript
   index.html         app shell; each <section> in <main id="spapp"> is one view
   views/             HTML templates loaded by spapp
-  css/spapp.css
+  css/               spapp.css (view switching), style.css (all other site styles)
   js/app.js          routing, navbar and view guards
   js/lib/            jquery.spapp.js
   js/components/     shared UI components

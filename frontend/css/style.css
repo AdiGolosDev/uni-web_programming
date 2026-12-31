@@ -1,0 +1,77 @@
+/* PokéPlanner styles on top of Bootswatch Darkly */
+
+/* ---------- Buttons: Darkly's outline colors are almost invisible on its dark background ---------- */
+.btn-outline-primary {
+  --bs-btn-color: #9cc3ea;
+  --bs-btn-border-color: #5f8dbb;
+}
+.btn-outline-secondary {
+  --bs-btn-color: #ced4da;
+  --bs-btn-border-color: #7b838a;
+}
+
+/* ---------- Sprites: fixed boxes, so nothing jumps while the images load ---------- */
+.sprite-sm,
+.sprite-md,
+.sprite-lg {
+  object-fit: contain;
+}
+.sprite-sm {
+  width: 40px;
+  height: 40px;
+}
+.sprite-md {
+  width: 96px;
+  height: 96px;
+}
+.sprite-lg {
+  width: 160px;
+  height: 160px;
+}
+
+/* ---------- Cards ---------- */
+.pokemon-card,
+.team-card {
+  transition: border-color 0.15s ease;
+}
+.pokemon-card:hover,
+.team-card:hover {
+  border-color: #5f8dbb;
+}
+
+/* ---------- Pokédex table ---------- */
+.pokedex-clickable-row {
+  cursor: pointer;
+}
+.pokedex-clickable-row:hover > *,
+.pokedex-clickable-row:focus-visible > * {
+  box-shadow: inset 0 0 0 9999px rgba(var(--bs-primary-rgb), 0.25);
+}
+.pokedex-clickable-row:focus-visible {
+  outline: 2px solid #9cc3ea;
+  outline-offset: -2px;
+}
+
+/* ---------- Pokémon types: dark text on light colors, white text on dark colors ---------- */
+.type-badge {
+  background-color: #6c757d;
+  color: #fff;
+}
+.type-normal { background-color: #a8a77a; color: #1b1b1b; }
+.type-fire { background-color: #ee8130; color: #1b1b1b; }
+.type-water { background-color: #6390f0; color: #1b1b1b; }
+.type-electric { background-color: #f7d02c; color: #1b1b1b; }
+.type-grass { background-color: #7ac74c; color: #1b1b1b; }
+.type-ice { background-color: #96d9d6; color: #1b1b1b; }
+.type-fighting { background-color: #c22e28; }
+.type-poison { background-color: #a33ea1; }
+.type-ground { background-color: #e2bf65; color: #1b1b1b; }
+.type-flying { background-color: #a98ff3; color: #1b1b1b; }
+.type-psychic { background-color: #f95587; color: #1b1b1b; }
+.type-bug { background-color: #a6b91a; color: #1b1b1b; }
+.type-rock { background-color: #b6a136; color: #1b1b1b; }
+.type-ghost { background-color: #735797; }
+.type-dragon { background-color: #6f35fc; }
+.type-dark { background-color: #705746; }
+.type-steel { background-color: #b7b7ce; color: #1b1b1b; }
+.type-fairy { background-color: #d685ad; color: #1b1b1b; }
