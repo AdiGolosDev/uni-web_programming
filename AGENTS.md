@@ -53,13 +53,17 @@ New registrations are always `trainer`.
 - **Backend:** PHP 8.4.1+, FlightPHP 3, MySQL, JWT for authentication. No other PHP framework.
 - **Database:** MySQL 8.
 - **External API:** PokéAPI (https://pokeapi.co), cURL
-- **Local development:** PHP built-in server (`server.php`) with MySQL. XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
+- **Local development:** PHP built-in server (`server.php`) with MySQL.
+- **Production:** rootless Podman containers (Apache + PHP 8.4, MySQL 8.4, cloudflared) on a Rocky Linux server, published
+  only through a Cloudflare tunnel. Never publish container ports. `server.php` and `backend/.htaccess` must allow and block the same paths.
 - **API Documentation** Swagger-php 6, Swagger UI
 
 ## Folder structure
 
 ```
 server.php           PHP built-in server router for /frontend/ and /backend/
+Dockerfile           production image of the app
+deploy/              apache.conf, quadlet/ (container services), deploy.sh (run on the Mac), server/ (setup, backup, restore)
 frontend/            static SPA – HTML, CSS and JavaScript
   index.html         app shell; each <section> in <main id="spapp"> is one view
   views/             HTML templates loaded by spapp
