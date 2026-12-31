@@ -63,7 +63,7 @@ The API requires every team to contain 1–6 Pokémon. Team creation validates t
 
 | Role    | Email | Password |
 | ------- | ----- | -------- |
-| Admin   | admin@pokeplanner.test | Admin123! |
+| Admin   | sent privately to the professor | sent privately to the professor |
 | Trainer | trainer@pokeplanner.test | Trainer123! |
 
 ## Entities and relationships (Work in Progress)
@@ -102,7 +102,7 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 ## Tech stack
 
 - **Backend:** PHP, FlightPHP, PDO, MySQL, JWT, OpenAPI (Swagger)
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5 (Bootswatch theme), Highcharts, DataTables
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5 (Bootswatch theme), jQuery Validation, Highcharts, DataTables
 - **Architecture:** single-page application, REST API, routes -> services -> DAOs, with middleware for authentication, authorization, request logging and error handling
 
 ## Running locally
@@ -110,13 +110,14 @@ Calls use a 5 second timeout. Successes are written to the info log and failures
 1. Import `database/pokeplanner.sql` into MySQL. **Warning:** this script drops and recreates the `pokeplanner` database. Back up any existing database with that name before importing.
 2. Copy `backend/config/config.example.php` to `backend/config/config.php` and set the database credentials and JWT secret.
 3. If dependencies are not installed yet, run `cd backend && composer install`, then return to the project root.
-4. From the project root, start the PHP built-in server:
+4. The SQL file contains no admin account. To create one locally, run `php backend/bin/create_admin.php` and choose its login details.
+5. From the project root, start the PHP built-in server:
 
    ```sh
    php -S localhost:8000 server.php
    ```
 
-5. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
+6. Open the app at [http://localhost:8000/frontend/](http://localhost:8000/frontend/). The API is at `/backend/`, and Swagger UI is at [http://localhost:8000/backend/public/v1/docs/](http://localhost:8000/backend/public/v1/docs/).
 
 The SPA derives its API base from the `/frontend/` page URL, so frontend requests use the same origin and do not require CORS configuration.
 XAMPP Apache is not supported yet; Apache setup is deferred to Milestone 5.
