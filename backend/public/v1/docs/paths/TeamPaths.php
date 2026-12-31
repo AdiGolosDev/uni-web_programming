@@ -26,7 +26,7 @@ class TeamPaths
             new OA\Parameter(name: 'offset', in: 'query', required: false, example: 0, schema: new OA\Schema(type: 'integer', minimum: 0, default: 0))
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Public teams, newest first', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Team'))),
+            new OA\Response(response: 200, description: 'Public teams with their members, newest first', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamWithMembers'))),
             new OA\Response(response: 400, description: 'Invalid limit or offset', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

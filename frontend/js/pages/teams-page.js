@@ -3,7 +3,6 @@
   let pokemonList = [];
   let myTeams = [];
   let publicTeams = [];
-  let membersByTeam = {};
   let slotPokemon = Array(6).fill(null);
   let editingMembers = [];
   let pickerSlot = null;
@@ -36,7 +35,7 @@
     if (team.description) body.append($("<p>").addClass("card-text small mb-2").text(team.description));
 
     const spriteRow = $('<div class="d-flex flex-wrap gap-1 mb-2" aria-label="Team Pokémon">');
-    (membersByTeam[String(team.id)] || []).forEach(function (member) {
+    team.members.forEach(function (member) {
       const pokemonName = member.nickname || member.pokemon_name;
       spriteRow.append($('<img class="sprite-sm" width="36" height="36">')
         .attr({ src: spriteUrl(member), alt: pokemonName, title: pokemonName }));
@@ -95,16 +94,6 @@
     });
   }
 
-  function loadTeamMembers(teams) {
-    const uniqueTeams = Array.from(new Map(teams.map((team) => [String(team.id), team])).values());
-    return Promise.all(uniqueTeams.map(function (team) {
-      return window.PokePlannerTeamMemberService.getByTeam(team.id)
-        .then((members) => [String(team.id), members]);
-    })).then(function (entries) {
-      membersByTeam = Object.fromEntries(entries);
-    });
-  }
-
   function loadTeams() {
     const user = window.PokePlannerAuth.getUser();
     const mineRequest = user ? window.PokePlannerTeamService.listMine() : Promise.resolve([]);
@@ -119,8 +108,6 @@
       games = results[2];
       pokemonList = results[3];
       renderGameOptions();
-      return loadTeamMembers(myTeams.concat(publicTeams));
-    }).then(function () {
       renderTeamList("#yourTeamsList", myTeams, Boolean(user), "You do not have any teams yet.");
       renderPublicTeams();
     }).catch(function () {
@@ -206,8 +193,7 @@
   }
 
   function openTeamForm(team) {
-    const form = $("#teamForm")[0];
-    form.reset();
+    window.PokePlannerFormValidation.reset("#teamForm");
     showTeamFields();
     $("#teamId").val(team ? team.id : "");
     $("#teamModalLabel").text(team ? "Edit team" : "Create team");
@@ -217,7 +203,7 @@
     $("#teamIsPublic").prop("checked", team ? Boolean(Number(team.is_public)) : false);
     $("#teamPokemonNotice, #teamFormError").addClass("d-none").text("");
 
-    editingMembers = team ? (membersByTeam[String(team.id)] || []).slice() : [];
+    editingMembers = team ? team.members.slice() : [];
     slotPokemon = Array(6).fill(null);
     editingMembers.forEach(function (member) {
       const pokemon = pokemonList.find((entry) => String(entry.id) === String(member.pokemon_id));
@@ -297,8 +283,7 @@
     return updateTeam().then(() => runOperations(memberOperations));
   }
 
-  function saveTeam(event) {
-    event.preventDefault();
+  function saveTeam() {
     $("#teamFormError").addClass("d-none").text("");
     if (!slotPokemon.some(Boolean)) {
       showFormError("A team must contain at least one Pokémon.");
@@ -376,7 +361,7 @@
         renderSlots();
       });
     $("#teamPickerBackButton").off("click.teamsPage").on("click.teamsPage", showTeamFields);
-    $("#teamForm").off("submit.teamsPage").on("submit.teamsPage", saveTeam);
+    window.PokePlannerFormValidation.attach("#teamForm", {}, saveTeam);
 
     $("#yourTeamsList, #publicTeamsList").off("click.teamsPage").on("click.teamsPage", "[data-team-action]", function () {
       const button = $(this);

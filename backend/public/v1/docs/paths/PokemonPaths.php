@@ -8,11 +8,12 @@ class PokemonPaths
         security: [],
         tags: ['pokemon'],
         summary: 'List all Pokémon, or filter by name, type or generation',
-        description: 'Use at most one filter. If several are sent, q wins, then type_id, then generation.',
+        description: 'Use at most one filter. If several are sent, q wins, then type_id, then generation. limit only applies without a filter.',
         parameters: [
             new OA\Parameter(name: 'q', in: 'query', required: false, example: 'char', description: 'Part of the name', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'type_id', in: 'query', required: false, example: 10, schema: new OA\Schema(type: 'integer')),
-            new OA\Parameter(name: 'generation', in: 'query', required: false, example: 3, schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 9))
+            new OA\Parameter(name: 'generation', in: 'query', required: false, example: 3, schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 9)),
+            new OA\Parameter(name: 'limit', in: 'query', required: false, description: 'Only the first N Pokémon by Pokédex number', schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100))
         ],
         responses: [
             new OA\Response(

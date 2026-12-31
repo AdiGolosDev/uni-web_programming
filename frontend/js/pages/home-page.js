@@ -52,10 +52,10 @@
     );
 
     Promise.all([
-      window.PokePlannerPokemonService.getAll(),
+      window.PokePlannerPokemonService.getFirst(6),
       window.PokePlannerTeamService.getPublic(3, 0),
     ]).then(function (results) {
-      const pokemon = results[0].slice(0, 6);
+      const pokemon = results[0];
       const teams = results[1];
       pokemonArea.empty();
       if (pokemon.length) {

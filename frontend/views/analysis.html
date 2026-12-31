@@ -50,11 +50,11 @@
       <form id="swapMembersForm" class="row g-2 align-items-end mb-4 d-none">
         <div class="col-5 col-md-4">
           <label for="swapSlotA" class="form-label">First slot</label>
-          <select class="form-select" id="swapSlotA" required></select>
+          <select class="form-select" id="swapSlotA" name="swapSlotA" required></select>
         </div>
         <div class="col-5 col-md-4">
           <label for="swapSlotB" class="form-label">Second slot</label>
-          <select class="form-select" id="swapSlotB" required></select>
+          <select class="form-select" id="swapSlotB" name="swapSlotB" required></select>
         </div>
         <div class="col-2 col-md-4 d-grid">
           <button type="submit" class="btn btn-outline-primary">Swap</button>
@@ -75,7 +75,7 @@
       <ul id="teamComments" class="list-unstyled"></ul>
       <form id="commentForm" class="d-none">
         <label for="commentBody" class="form-label">Add a comment</label>
-        <textarea class="form-control mb-2" id="commentBody" rows="3" maxlength="1000" required></textarea>
+        <textarea class="form-control mb-2" id="commentBody" name="commentBody" rows="3" maxlength="1000" required></textarea>
         <button type="submit" class="btn btn-primary">Post comment</button>
       </form>
       <p id="commentLoginPrompt" class="d-none"><a href="#login">Log in</a> to comment on this team.</p>

@@ -117,7 +117,7 @@ class TeamService extends BaseService {
     public function get_public($limit = 20, $offset = 0) {
         Validator::integer($limit, 'limit', 1, 100);        // RULE: at most 100 per page
         Validator::integer($offset, 'offset', 0);           // RULE: offset cannot be negative
-        return $this->dao->get_public((int) $limit, (int) $offset);
+        return $this->with_members($this->dao->get_public((int) $limit, (int) $offset));
     }
 
     public function get_by_user($user_id, $current_user = null) {
@@ -126,7 +126,19 @@ class TeamService extends BaseService {
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException('User not found.');
         }
-        return $this->dao->get_by_user($user_id);
+        return $this->with_members($this->dao->get_by_user($user_id));
+    }
+
+    /** Adds a 'members' list to every team of a team list. */
+    private function with_members($teams) {
+        $members_by_team = [];
+        foreach ($this->member_dao->get_by_teams(array_column($teams, 'id')) as $member) {
+            $members_by_team[$member['team_id']][] = $member;
+        }
+        foreach ($teams as &$team) {
+            $team['members'] = $members_by_team[$team['id']] ?? [];
+        }
+        return $teams;
     }
 
     public function add($entity, $current_user = null) {

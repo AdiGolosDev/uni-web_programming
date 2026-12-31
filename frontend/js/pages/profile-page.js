@@ -76,8 +76,7 @@
     });
   }
 
-  function saveProfile(event) {
-    event.preventDefault();
+  function saveProfile() {
     if (!profile) return;
 
     const saveButton = $("#saveProfileButton").prop("disabled", true);
@@ -100,8 +99,7 @@
     });
   }
 
-  function saveUsername(event) {
-    event.preventDefault();
+  function saveUsername() {
     if (!profile) return;
 
     const errorBox = $("#profileUsernameError").addClass("d-none").text("");
@@ -133,31 +131,15 @@
     });
   }
 
-  function changePassword(event) {
-    event.preventDefault();
+  function changePassword() {
     if (!profile) return;
 
     const errorBox = $("#profilePasswordError").addClass("d-none").text("");
-    const newPassword = $("#profileNewPassword").val();
-    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
-      errorBox.text("Password must have at least 8 characters, including a letter and a number.")
-        .removeClass("d-none");
-      return;
-    }
-    if (newPassword.length > 72) {
-      errorBox.text("Password must be at most 72 characters long.").removeClass("d-none");
-      return;
-    }
-    if (newPassword !== $("#profileConfirmPassword").val()) {
-      errorBox.text("Passwords do not match.").removeClass("d-none");
-      return;
-    }
-
     const form = this;
     const button = $("#changePasswordButton").prop("disabled", true);
     window.PokePlannerUserService.changePassword(profile.id, {
       current_password: $("#profileCurrentPassword").val(),
-      new_password: newPassword,
+      new_password: $("#profileNewPassword").val(),
     }).then(function () {
       form.reset();
       window.PokePlannerRest.showMessage("Password changed.", "success");
@@ -213,9 +195,10 @@
         },
       });
     });
-    $("#profileForm").off("submit.profilePage").on("submit.profilePage", saveProfile);
-    $("#profileUsernameForm").off("submit.profilePage").on("submit.profilePage", saveUsername);
-    $("#profilePasswordForm").off("submit.profilePage").on("submit.profilePage", changePassword);
+    const validation = window.PokePlannerFormValidation;
+    validation.attach("#profileForm", {}, saveProfile);
+    validation.attach("#profileUsernameForm", validation.RULES.profileUsername, saveUsername);
+    validation.attach("#profilePasswordForm", validation.RULES.profilePassword, changePassword);
     $("#deleteAccountButton").off("click.profilePage").on("click.profilePage", deleteAccount);
     $("#profileBio").off("input.profilePage").on("input.profilePage", function () {
       $("#profileBioPreview").text($(this).val() || "No bio yet.");

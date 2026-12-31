@@ -53,22 +53,22 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="hidden" id="teamId">
+          <input type="hidden" id="teamId" name="teamId">
           <div id="teamFormFields">
             <div class="mb-3">
               <label for="teamName" class="form-label">Team name</label>
-              <input type="text" class="form-control" id="teamName" maxlength="100" required>
+              <input type="text" class="form-control" id="teamName" name="teamName" maxlength="100" required>
             </div>
             <div class="mb-3">
               <label for="teamGame" class="form-label">Game</label>
-              <select class="form-select" id="teamGame" required><option value="">Choose a game</option></select>
+              <select class="form-select" id="teamGame" name="teamGame" required><option value="">Choose a game</option></select>
             </div>
             <div class="mb-3">
               <label for="teamChallenge" class="form-label">Challenge <span class="text-body-secondary">(optional)</span></label>
-              <input type="text" class="form-control" id="teamChallenge" maxlength="100">
+              <input type="text" class="form-control" id="teamChallenge" name="teamChallenge" maxlength="100">
             </div>
             <div class="form-check mb-3">
-              <input type="checkbox" class="form-check-input" id="teamIsPublic">
+              <input type="checkbox" class="form-check-input" id="teamIsPublic" name="teamIsPublic">
               <label class="form-check-label" for="teamIsPublic">Make this team public</label>
             </div>
             <p id="teamPokemonNotice" class="alert alert-warning d-none" role="status"></p>

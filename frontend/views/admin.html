@@ -202,19 +202,19 @@
           <div id="adminUserFields" class="d-none">
             <div class="mb-3">
               <label for="adminUserUsername" class="form-label">Username</label>
-              <input id="adminUserUsername" class="form-control" required minlength="3" maxlength="50">
+              <input id="adminUserUsername" name="adminUserUsername" class="form-control" required minlength="3" maxlength="50">
             </div>
             <div class="mb-3">
               <label for="adminUserEmail" class="form-label">Email</label>
-              <input id="adminUserEmail" type="email" class="form-control" required maxlength="100">
+              <input id="adminUserEmail" name="adminUserEmail" type="email" class="form-control" required maxlength="100">
             </div>
             <div class="mb-3" id="adminUserPasswordGroup">
               <label for="adminUserPassword" class="form-label">Password</label>
-              <input id="adminUserPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
+              <input id="adminUserPassword" name="adminUserPassword" type="password" class="form-control" minlength="8" autocomplete="new-password">
             </div>
             <div class="mb-3" id="adminUserRoleGroup">
               <label for="adminUserRole" class="form-label">Role</label>
-              <select id="adminUserRole" class="form-select">
+              <select id="adminUserRole" name="adminUserRole" class="form-select">
                 <option value="trainer">Trainer</option>
                 <option value="admin">Admin</option>
               </select>
@@ -228,22 +228,22 @@
           <div id="adminGameFields" class="d-none">
             <div class="mb-3">
               <label for="adminGameName" class="form-label">Name</label>
-              <input id="adminGameName" class="form-control" required maxlength="100">
+              <input id="adminGameName" name="adminGameName" class="form-control" required maxlength="100">
             </div>
             <div class="mb-3">
               <label for="adminGameGeneration" class="form-label">Generation</label>
-              <input id="adminGameGeneration" type="number" class="form-control" required min="1" max="9" step="1">
+              <input id="adminGameGeneration" name="adminGameGeneration" type="number" class="form-control" required min="1" max="9" step="1">
             </div>
             <div class="mb-3">
               <label for="adminGameReleaseYear" class="form-label">Release year (optional)</label>
-              <input id="adminGameReleaseYear" type="number" class="form-control" min="1996" max="2100" step="1">
+              <input id="adminGameReleaseYear" name="adminGameReleaseYear" type="number" class="form-control" min="1996" max="2100" step="1">
             </div>
           </div>
 
           <div id="adminTypeFields" class="d-none">
             <div class="mb-3">
               <label for="adminTypeName" class="form-label">Name</label>
-              <input id="adminTypeName" class="form-control" required maxlength="30">
+              <input id="adminTypeName" name="adminTypeName" class="form-control" required maxlength="30">
             </div>
           </div>
 
@@ -251,53 +251,53 @@
             <div class="mb-3">
               <label for="adminPokemonDexNumber" class="form-label">Pokédex number</label>
               <div class="input-group">
-                <input id="adminPokemonDexNumber" type="number" class="form-control" required min="1" max="9999" step="1">
+                <input id="adminPokemonDexNumber" name="adminPokemonDexNumber" type="number" class="form-control" required min="1" max="9999" step="1">
                 <button type="button" class="btn btn-outline-info" id="adminPokemonImport">Import from PokéAPI</button>
               </div>
               <div class="alert alert-info d-none mt-2 mb-0" id="adminPokemonImportMessage" role="status"></div>
             </div>
             <div class="mb-3">
               <label for="adminPokemonName" class="form-label">Name</label>
-              <input id="adminPokemonName" class="form-control" required maxlength="100">
+              <input id="adminPokemonName" name="adminPokemonName" class="form-control" required maxlength="100">
             </div>
             <div class="mb-3">
               <label for="adminPokemonGeneration" class="form-label">Generation</label>
-              <input id="adminPokemonGeneration" type="number" class="form-control" required min="1" max="9" step="1">
+              <input id="adminPokemonGeneration" name="adminPokemonGeneration" type="number" class="form-control" required min="1" max="9" step="1">
             </div>
             <div class="mb-3">
               <label for="adminPokemonType1" class="form-label">Type 1</label>
-              <select id="adminPokemonType1" class="form-select" required></select>
+              <select id="adminPokemonType1" name="adminPokemonType1" class="form-select" required></select>
             </div>
             <div class="mb-3">
               <label for="adminPokemonType2" class="form-label">Type 2 (optional)</label>
-              <select id="adminPokemonType2" class="form-select"></select>
+              <select id="adminPokemonType2" name="adminPokemonType2" class="form-select"></select>
             </div>
             <div class="mb-3">
               <label for="adminPokemonSpriteUrl" class="form-label">Sprite URL (optional)</label>
-              <input id="adminPokemonSpriteUrl" type="url" class="form-control" maxlength="255">
+              <input id="adminPokemonSpriteUrl" name="adminPokemonSpriteUrl" type="url" class="form-control" maxlength="255">
             </div>
             <div class="row g-3">
-              <div class="col-6"><label for="adminPokemonHp" class="form-label">HP</label><input id="adminPokemonHp" type="number" class="form-control" required min="1" max="255"></div>
-              <div class="col-6"><label for="adminPokemonAttack" class="form-label">Attack</label><input id="adminPokemonAttack" type="number" class="form-control" required min="1" max="255"></div>
-              <div class="col-6"><label for="adminPokemonDefense" class="form-label">Defense</label><input id="adminPokemonDefense" type="number" class="form-control" required min="1" max="255"></div>
-              <div class="col-6"><label for="adminPokemonSpAtk" class="form-label">Sp. Atk</label><input id="adminPokemonSpAtk" type="number" class="form-control" required min="1" max="255"></div>
-              <div class="col-6"><label for="adminPokemonSpDef" class="form-label">Sp. Def</label><input id="adminPokemonSpDef" type="number" class="form-control" required min="1" max="255"></div>
-              <div class="col-6"><label for="adminPokemonSpeed" class="form-label">Speed</label><input id="adminPokemonSpeed" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonHp" class="form-label">HP</label><input id="adminPokemonHp" name="adminPokemonHp" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonAttack" class="form-label">Attack</label><input id="adminPokemonAttack" name="adminPokemonAttack" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonDefense" class="form-label">Defense</label><input id="adminPokemonDefense" name="adminPokemonDefense" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonSpAtk" class="form-label">Sp. Atk</label><input id="adminPokemonSpAtk" name="adminPokemonSpAtk" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonSpDef" class="form-label">Sp. Def</label><input id="adminPokemonSpDef" name="adminPokemonSpDef" type="number" class="form-control" required min="1" max="255"></div>
+              <div class="col-6"><label for="adminPokemonSpeed" class="form-label">Speed</label><input id="adminPokemonSpeed" name="adminPokemonSpeed" type="number" class="form-control" required min="1" max="255"></div>
             </div>
           </div>
 
           <div id="adminEffectivenessFields" class="d-none">
             <div class="mb-3">
               <label for="adminEffectivenessAttacker" class="form-label">Attacking type</label>
-              <select id="adminEffectivenessAttacker" class="form-select" required></select>
+              <select id="adminEffectivenessAttacker" name="adminEffectivenessAttacker" class="form-select" required></select>
             </div>
             <div class="mb-3">
               <label for="adminEffectivenessDefender" class="form-label">Defending type</label>
-              <select id="adminEffectivenessDefender" class="form-select" required></select>
+              <select id="adminEffectivenessDefender" name="adminEffectivenessDefender" class="form-select" required></select>
             </div>
             <div class="mb-3">
               <label for="adminEffectivenessMultiplier" class="form-label">Multiplier</label>
-              <select id="adminEffectivenessMultiplier" class="form-select" required>
+              <select id="adminEffectivenessMultiplier" name="adminEffectivenessMultiplier" class="form-select" required>
                 <option value="0">0x (immune)</option>
                 <option value="0.5">0.5x</option>
                 <option value="1">1x</option>

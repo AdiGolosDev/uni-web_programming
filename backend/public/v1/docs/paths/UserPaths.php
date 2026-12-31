@@ -51,7 +51,7 @@ class UserPaths
         summary: 'Teams of one user (the "Your teams" tab)',
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))],
         responses: [
-            new OA\Response(response: 200, description: 'The user\'s teams, newest first', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Team'))),
+            new OA\Response(response: 200, description: 'The user\'s teams with their members, newest first', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/TeamWithMembers'))),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
     )]

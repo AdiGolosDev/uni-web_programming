@@ -3,8 +3,7 @@
     const auth = window.PokePlannerAuth;
     const rest = window.PokePlannerRest;
 
-    $("#login form").off("submit.loginPage").on("submit.loginPage", function (event) {
-      event.preventDefault();
+    window.PokePlannerFormValidation.attach("#loginForm", {}, function () {
       const form = this;
       const errorBox = $("#loginError").addClass("d-none").text("");
 

@@ -47,8 +47,11 @@ class PokemonService extends BaseService {
         return $preview;
     }
 
-    public function get_all() {
-        return $this->dao->get_all_with_types();
+    public function get_all($limit = null) {
+        if ($limit !== null) {
+            Validator::integer($limit, 'limit', 1, 100);
+        }
+        return $this->dao->get_all_with_types($limit);
     }
 
     public function get_by_id($id) {
