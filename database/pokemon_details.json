@@ -85,6 +85,49 @@
         },
         "fetched_at": "2026-12-19T14:36:19+00:00"
     },
+    "4": {
+        "height_m": 0.6,
+        "weight_kg": 8.5,
+        "abilities": [
+            {
+                "name": "Blaze",
+                "is_hidden": false
+            },
+            {
+                "name": "Solar Power",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
+        "description": "The flame on its tail indicates Charmander’s life force. If it is healthy, the flame burns brightly.",
+        "evolution_chain": {
+            "name": "Charmander",
+            "dex_number": 4,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Charmeleon",
+                    "dex_number": 5,
+                    "min_level": 16,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Charizard",
+                            "dex_number": 6,
+                            "min_level": 36,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-25T12:02:02+00:00"
+    },
     "7": {
         "height_m": 0.5,
         "weight_kg": 9,
@@ -443,6 +486,103 @@
         },
         "fetched_at": "2026-12-19T14:20:43+00:00"
     },
+    "107": {
+        "height_m": 1.4,
+        "weight_kg": 50.2,
+        "abilities": [
+            {
+                "name": "Keen Eye",
+                "is_hidden": false
+            },
+            {
+                "name": "Iron Fist",
+                "is_hidden": false
+            },
+            {
+                "name": "Inner Focus",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/107.png",
+        "description": "Its fists are masses of muscle. It takes a break every three minutes to steady its breath and mood.",
+        "evolution_chain": {
+            "name": "Tyrogue",
+            "dex_number": 236,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Hitmonlee",
+                    "dex_number": 106,
+                    "min_level": 20,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                },
+                {
+                    "name": "Hitmonchan",
+                    "dex_number": 107,
+                    "min_level": 20,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                },
+                {
+                    "name": "Hitmontop",
+                    "dex_number": 237,
+                    "min_level": 20,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-23T11:35:13+00:00"
+    },
+    "125": {
+        "height_m": 1.1,
+        "weight_kg": 30,
+        "abilities": [
+            {
+                "name": "Static",
+                "is_hidden": false
+            },
+            {
+                "name": "Vital Spirit",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/125.png",
+        "description": "Research is progressing on storing lightning in Electabuzz so this energy can be used at any time.",
+        "evolution_chain": {
+            "name": "Elekid",
+            "dex_number": 239,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Electabuzz",
+                    "dex_number": 125,
+                    "min_level": 30,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Electivire",
+                            "dex_number": 466,
+                            "min_level": null,
+                            "trigger": "trade",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-23T11:34:43+00:00"
+    },
     "131": {
         "height_m": 2.5,
         "weight_kg": 220,
@@ -566,6 +706,49 @@
         },
         "fetched_at": "2026-11-19T21:18:40+00:00"
     },
+    "248": {
+        "height_m": 2,
+        "weight_kg": 202,
+        "abilities": [
+            {
+                "name": "Sand Stream",
+                "is_hidden": false
+            },
+            {
+                "name": "Unnerve",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/248.png",
+        "description": "If it rampages, it knocks down mountains and buries rivers. Maps must be redrawn afterward.",
+        "evolution_chain": {
+            "name": "Larvitar",
+            "dex_number": 246,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Pupitar",
+                    "dex_number": 247,
+                    "min_level": 30,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Tyranitar",
+                            "dex_number": 248,
+                            "min_level": 55,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-23T11:36:09+00:00"
+    },
     "249": {
         "height_m": 5.2,
         "weight_kg": 216,
@@ -590,5 +773,86 @@
             "evolves_to": []
         },
         "fetched_at": "2026-12-19T11:23:36+00:00"
+    },
+    "300": {
+        "height_m": 0.6,
+        "weight_kg": 11,
+        "abilities": [
+            {
+                "name": "Cute Charm",
+                "is_hidden": false
+            },
+            {
+                "name": "Normalize",
+                "is_hidden": false
+            },
+            {
+                "name": "Wonder Skin",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/300.png",
+        "description": "It can’t stop itself from chasing moving things, and it runs in circles, chasing its own tail.",
+        "evolution_chain": {
+            "name": "Skitty",
+            "dex_number": 300,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Delcatty",
+                    "dex_number": 301,
+                    "min_level": null,
+                    "trigger": "use-item",
+                    "item": "Moon Stone",
+                    "evolves_to": []
+                }
+            ]
+        },
+        "fetched_at": "2026-12-23T11:36:30+00:00"
+    },
+    "373": {
+        "height_m": 1.5,
+        "weight_kg": 102.6,
+        "abilities": [
+            {
+                "name": "Intimidate",
+                "is_hidden": false
+            },
+            {
+                "name": "Moxie",
+                "is_hidden": true
+            }
+        ],
+        "artwork_url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/373.png",
+        "description": "It’s uncontrollable if enraged. It flies around spouting flames, scorching fields and mountains.",
+        "evolution_chain": {
+            "name": "Bagon",
+            "dex_number": 371,
+            "min_level": null,
+            "trigger": null,
+            "item": null,
+            "evolves_to": [
+                {
+                    "name": "Shelgon",
+                    "dex_number": 372,
+                    "min_level": 30,
+                    "trigger": "level-up",
+                    "item": null,
+                    "evolves_to": [
+                        {
+                            "name": "Salamence",
+                            "dex_number": 373,
+                            "min_level": 50,
+                            "trigger": "level-up",
+                            "item": null,
+                            "evolves_to": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "fetched_at": "2026-12-23T11:36:47+00:00"
     }
 }
